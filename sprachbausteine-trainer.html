@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sprachbausteine Trainer – Hiểu bẫy, không học vẹt</title>
+<style>
+:root{
+  --bg:#f5f6fb; --card:#fff; --ink:#1d2033; --muted:#6b7090; --line:#e4e6f0;
+  --pri:#4f46e5; --pri2:#7c3aed; --pri-soft:#eef0ff;
+  --ok:#16a34a; --ok-soft:#e8f8ee; --bad:#dc2626; --bad-soft:#fdecec;
+  --warn:#d97706; --warn-soft:#fff4e0; --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+#app{max-width:1050px;margin:0 auto;padding:24px 18px 80px}
+h1,h2,h3{line-height:1.25;margin:0 0 .5em}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:10px;padding:10px 18px;font-weight:600;background:var(--pri);color:#fff;transition:.15s}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--pri);border:1.5px solid var(--pri)}
+.btn.soft{background:var(--pri-soft);color:var(--pri)}
+.btn.danger{background:#fff;color:var(--bad);border:1.5px solid #f3b4b4}
+.btn.sm{padding:6px 12px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:18px;box-shadow:0 1px 3px rgba(20,20,60,.04)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--pri-soft);color:var(--pri);margin-right:6px}
+.tag.b2{background:#f3e8ff;color:var(--pri2)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+
+/* hero */
+.hero{background:linear-gradient(120deg,var(--pri),var(--pri2));color:#fff;border-radius:20px;padding:30px 28px;margin-bottom:22px}
+.hero h1{font-size:28px}
+.hero p{opacity:.92;margin:.3em 0 0;max-width:720px}
+.steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.steps4 div{background:rgba(255,255,255,.14);border-radius:12px;padding:12px;font-size:14px}
+.steps4 b{display:block;font-size:15px;margin-bottom:2px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.excard h3{font-size:18px;margin-top:8px}
+.excard .stats{font-size:14px;color:var(--muted);margin:8px 0 14px}
+@media(max-width:760px){.grid,.steps4{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.grid,.steps4{grid-template-columns:1fr}}
+
+/* test */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.back{background:none;border:0;color:var(--pri);font-weight:600;padding:4px 0}
+.text{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:2.05}
+.text p{margin:0 0 1em}
+select.gap{font:inherit;font-family:-apple-system,sans-serif;font-size:14px;font-weight:600;border:2px solid var(--pri);border-radius:8px;padding:2px 4px;background:var(--pri-soft);color:var(--pri);max-width:220px}
+select.gap.filled{background:#fff}
+.gap2{display:inline-block;min-width:60px;border-bottom:2px dashed var(--pri);color:var(--pri);font-family:-apple-system,sans-serif;font-size:14px;font-weight:600;text-align:center;padding:0 6px}
+.bankbox{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:6px 11px;font-weight:600;font-size:14px}
+.chip.used{opacity:.35;text-decoration:line-through}
+.chip.pick{border-color:var(--pri);background:var(--pri-soft);color:var(--pri)}
+.chip.right{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.chip.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.mcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.mcq{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.mcq b{color:var(--pri)}
+.mcq label{display:block;cursor:pointer;padding:2px 0}
+.sticky{position:sticky;bottom:12px;z-index:5;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 20px rgba(20,20,60,.08)}
+
+/* result */
+.score{font-size:46px;font-weight:800;color:var(--pri)}
+.qchips{display:flex;flex-wrap:wrap;gap:10px}
+.qchip{width:58px;height:58px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:17px;position:relative}
+.qchip.ok{border-color:#b7e6c6;background:var(--ok-soft);color:var(--ok)}
+.qchip.bad{border-color:#f3b4b4;background:var(--bad-soft);color:var(--bad)}
+.qchip.flag::after{content:"🚩";position:absolute;top:-9px;right:-7px;font-size:15px}
+.legend{font-size:13px;color:var(--muted);margin-top:10px}
+.paperrow{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+
+/* review */
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--pri),var(--pri2))}
+.stepper{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.stepper span{flex:1;min-width:120px;font-size:13px;font-weight:600;padding:8px 10px;border-radius:9px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+.stepper span.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.stepper span.done{background:var(--ok-soft);color:var(--ok);border-color:#b7e6c6}
+.ctx{font-family:Georgia,serif;font-size:19px;line-height:1.7;background:#fbfbff;border-left:4px solid var(--pri);padding:14px 18px;border-radius:8px}
+.blank{display:inline-block;min-width:70px;text-align:center;border-bottom:3px solid var(--pri);color:var(--pri);font-weight:700;font-family:-apple-system,sans-serif;padding:0 6px}
+.blank.ok{border-color:var(--ok);color:var(--ok)}
+.prev{margin-top:10px;font-size:14px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:11px 14px;margin:8px 0;font-size:15px;transition:.12s}
+.opt:hover:not(:disabled){border-color:var(--pri);background:var(--pri-soft)}
+.opt.pick{border-color:var(--pri);background:var(--pri-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.fb{border-radius:11px;padding:13px 16px;margin:12px 0;font-size:15px}
+.fb.ok{background:var(--ok-soft);border:1px solid #b7e6c6}
+.fb.bad{background:var(--bad-soft);border:1px solid #f3b4b4}
+.fb.info{background:var(--pri-soft);border:1px solid #d6d9ff}
+.fb.warn{background:var(--warn-soft);border:1px solid #f6d59b}
+.rule{background:#fffbea;border:1px dashed #e8c95a;border-radius:11px;padding:12px 16px;margin-top:12px}
+textarea{width:100%;min-height:74px;border:1.5px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:15px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--pri)}
+.traplist .t{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;font-size:15px}
+.traplist .t.mine{border:2px solid var(--bad);background:var(--bad-soft)}
+.traplist .t.good{border:2px solid var(--ok);background:var(--ok-soft)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+@media print{.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =========================================================
+   DỮ LIỆU BÀI TẬP – có thể chỉnh sửa / thêm bài mới tại đây
+   type 'mc'   : trắc nghiệm a/b/c (Sprachbausteine Teil 1)
+   type 'bank' : chọn từ trong ngân hàng từ (Sprachbausteine Teil 2)
+   Mỗi câu hỏi:
+     ctx      : câu chứa chỗ trống (___)
+     diag     : câu hỏi "soi manh mối" (a = vị trí đáp án đúng trong o)
+     why      : giải thích đáp án đúng
+     traps    : vì sao từng phương án sai lại "lừa" được người học
+     rule     : quy tắc rút ra
+     transfer : câu mới cùng quy tắc để kiểm tra hiểu thật
+   ========================================================= */
+
+const EXERCISES = [
+/* ---------------------------------------------------------
+   1. ĐỀ GỐC – TEIL 1
+   --------------------------------------------------------- */
+{
+  id: 't1',
+  title: 'Sprachbausteine Teil 1 – Brief an Agnieszka',
+  tag: 'Đề gốc',
+  level: 'B1',
+  type: 'mc',
+  instr: 'Lesen Sie den folgenden Text und entscheiden Sie, welches Wort (a, b oder c) in die jeweilige Lücke passt.',
+  text: `Liebe Agnieszka,
+
+jetzt ist es schon bald ein halbes Jahr {21}, dass ich dir das letzte Mal geschrieben habe. Bitte denke jetzt nicht, dass ich dich vergessen habe. Aber, wie du ja schon weißt, stehe ich vor der Abschlussprüfung in Deutsch und das bedeutet jede Menge Arbeit und Stress.
+
+Stell dir vor, ausgerechnet jetzt, nur zwei Wochen vor der Prüfung, ist unsere Lehrerin, Frau Reuter, {22}. Sie liegt sogar im Krankenhaus und kommt erst wieder zurück, {23} unsere Prüfung schon längst vorbei ist. Ihre Vertretung, Frau Eichhorn, ist {24} sehr nett, {24b} sie hat gerade erst mit dem Unterrichten angefangen und noch keine Erfahrung. Das macht uns alle ein bisschen unsicher. Aber in zwei Wochen ist hoffentlich alles geschafft. Und dann {25} ich alle Bücher und Hefte in die Ecke legen und erst einmal ein paar Tage gar nichts tun. {26} freue ich mich schon riesig. Wenn du Zeit und Lust hast, kannst du mich doch besuchen kommen und wir können zusammen etwas unternehmen. Wir wollten doch schon lange Bad Homburg besuchen und im Taunus wandern. Was hältst du {27}?
+
+Was macht deine Au-pair-Familie? Musst du immer noch so viel Hausarbeit machen? Hören „deine“ Kinder auf dich oder tanzen sie {28} noch immer auf der Nase herum, wie du in deinem letzten Brief geschrieben hast? Es ist bestimmt nicht so leicht, einen zweijährigen Jungen und ein vierjähriges Mädchen den ganzen Tag {29}. Aber ich kenne dich: Du hast gute Ideen und bestimmt hast du schon einen Weg gefunden, {30} du mit den Kindern zurechtkommst.
+
+So, jetzt muss ich mich wieder an meine Prüfungsvorbereitung machen, sonst wird mir die Zeit zu knapp. Ich grüße dich ganz herzlich und wünsche dir alles Gute.
+
+Bis bald
+Deine Louise`,
+  questions: [
+    {
+      n: 21,
+      ctx: 'Jetzt ist es schon bald ein halbes Jahr ___, dass ich dir das letzte Mal geschrieben habe.',
+      options: [{k:'a',t:'her'},{k:'b',t:'hin'},{k:'c',t:'vorbei'}],
+      answer: 'a',
+      diag: { q: 'Cụm „Es ist + khoảng thời gian + ___, dass …“ đang diễn tả điều gì?',
+        o: ['Một khoảng thời gian tính từ một việc trong quá khứ cho đến bây giờ',
+            'Một chuyển động hướng ra xa người nói',
+            'Một sự việc đã chấm dứt hẳn, không còn liên quan đến hiện tại'],
+        a: 0,
+        e: 'Louise đếm thời gian từ lần viết thư cuối <b>đến hiện tại</b>. Tiếng Đức có cụm cố định: <b>Es ist + Zeit + her, dass …</b> (Đã … kể từ khi …).' },
+      why: '<b>her</b> – nằm trong cụm cố định <i>Es ist lange / ein Jahr her, dass …</i>. „her“ chỉ hướng <b>về phía người nói</b>: thời gian chạy từ quá khứ về tới „bây giờ“.',
+      traps: {
+        b: '<b>hin</b> chỉ hướng <b>ra xa</b> người nói (Wo gehst du hin?). Bẫy: hin/her là cặp song sinh, nhìn rất giống nhau. Nhưng thời gian ở đây chạy <b>về</b> hiện tại → <b>her</b>.',
+        c: '<b>vorbei</b> = đã qua, kết thúc (Der Sommer ist vorbei). Bẫy dịch: „nửa năm đã trôi qua“ nghe rất hợp tiếng Việt! Nhưng „vorbei“ không đi với „…, dass …“. Chỉ có cụm: <i>Es ist … her, dass …</i>'
+      },
+      rule: 'Es ist + khoảng thời gian + <b>her</b>, dass/seit … = Đã … kể từ khi …',
+      transfer: { s: 'Wie lange ist es eigentlich ___, dass wir zusammen in Berlin waren?',
+        o: ['her','hin','vorbei'], a: 0,
+        e: 'Vẫn là cấu trúc „Es ist … her, dass …“, chỉ là ở dạng câu hỏi: <i>Wie lange ist es her, dass …?</i>' }
+    },
+    {
+      n: 22,
+      ctx: 'Ausgerechnet jetzt, nur zwei Wochen vor der Prüfung, ist unsere Lehrerin, Frau Reuter, ___. Sie liegt sogar im Krankenhaus …',
+      options: [{k:'a',t:'erkrankt'},{k:'b',t:'gekränkt'},{k:'c',t:'kränklich'}],
+      answer: 'a',
+      diag: { q: 'Câu tiếp theo nói „Sie liegt sogar im Krankenhaus“ và trước đó có „ausgerechnet jetzt“ (lại đúng ngay lúc này). Vậy chỗ trống diễn tả gì?',
+        o: ['Một sự việc vừa xảy ra đột ngột: cô ấy bị ốm (bệnh thể chất)',
+            'Một cảm xúc: cô ấy bị tổn thương, tự ái',
+            'Một đặc điểm lâu dài: cô ấy vốn ốm yếu'],
+        a: 0,
+        e: '„ausgerechnet jetzt“ → một <b>sự kiện</b> đột ngột. „Krankenhaus“ → bệnh <b>thể chất</b>. Động từ <b>erkranken</b> (đổ bệnh) chia Perfekt với sein: <i>sie ist erkrankt</i>.' },
+      why: '<b>erkrankt</b> – Partizip II của <i>erkranken</i> (đổ bệnh), Perfekt với „sein“: <i>Sie ist (an Grippe) erkrankt.</i>',
+      traps: {
+        b: '<b>gekränkt</b> (từ <i>kränken</i> = xúc phạm) = bị tổn thương lòng tự trọng. Bẫy: gốc „krank“ giống hệt! Nhưng câu sau nói về <b>bệnh viện</b> → bệnh thể chất, không phải tự ái.',
+        c: '<b>kränklich</b> = hay đau ốm, ốm yếu (tính chất <b>lâu dài</b>). Bẫy: cũng liên quan đến bệnh. Nhưng „ausgerechnet jetzt“ nói về một <b>sự kiện</b> xảy ra đúng lúc này, không phải tính cách lâu dài.'
+      },
+      rule: 'Cùng gốc „krank“ nhưng khác nghĩa: <b>erkranken</b> (đổ bệnh – sự kiện) · <b>kränklich</b> (ốm yếu – lâu dài) · <b>kränken / gekränkt</b> (xúc phạm / bị tổn thương).',
+      transfer: { s: 'Mein Kollege fehlt heute im Büro – er ist gestern plötzlich an Grippe ___.',
+        o: ['erkrankt','gekränkt','kränklich'], a: 0,
+        e: '„plötzlich“ (đột ngột) + „an Grippe“ → sự kiện đổ bệnh: <i>an etwas erkranken</i> → <b>ist erkrankt</b>.' }
+    },
+    {
+      n: 23,
+      ctx: 'Sie liegt sogar im Krankenhaus und kommt erst wieder zurück, ___ unsere Prüfung schon längst vorbei ist.',
+      options: [{k:'a',t:'als'},{k:'b',t:'da'},{k:'c',t:'wenn'}],
+      answer: 'c',
+      diag: { q: 'Việc cô giáo „kommt zurück“ (quay lại) xảy ra vào lúc nào?',
+        o: ['Trong tương lai','Một lần trong quá khứ','Đây không phải thời gian mà là lý do'],
+        a: 0,
+        e: 'Cô giáo <b>sẽ</b> quay lại sau kỳ thi → <b>tương lai</b>. Với tương lai (và hiện tại) tiếng Đức dùng <b>wenn</b>.' },
+      why: '<b>wenn</b> – „khi“ cho sự việc ở <b>hiện tại / tương lai</b> (hoặc lặp lại nhiều lần trong quá khứ).',
+      traps: {
+        a: '<b>als</b> chỉ dùng cho sự việc <b>một lần trong quá khứ</b> (Als ich klein war …). Bẫy: người Việt dịch „khi“ = als theo phản xạ. Nhưng ở đây là <b>tương lai</b>.',
+        b: '<b>da</b> = vì (lý do mà ai cũng biết). Bẫy: „da“ trông giống „lúc đó“. Nhưng câu không nói <b>lý do</b> mà nói <b>thời điểm</b>.'
+      },
+      rule: '<b>als</b> = một lần trong quá khứ · <b>wenn</b> = hiện tại, tương lai hoặc lặp lại („mỗi khi“) · <b>da</b> = vì.',
+      transfer: { s: 'Ruf mich bitte sofort an, ___ du in Hamburg angekommen bist.',
+        o: ['wenn','als','da'], a: 0,
+        e: 'Bẫy kép: thấy Perfekt „angekommen bist“ dễ chọn als! Nhưng việc gọi điện là <b>tương lai</b> (khi nào bạn đến nơi) → <b>wenn</b>.' }
+    },
+    {
+      n: 24,
+      ctx: 'Ihre Vertretung, Frau Eichhorn, ist ___ sehr nett, ___ sie hat gerade erst mit dem Unterrichten angefangen und noch keine Erfahrung.',
+      options: [{k:'a',t:'nicht nur … sondern'},{k:'b',t:'teils … teils'},{k:'c',t:'zwar … aber'}],
+      answer: 'c',
+      diag: { q: 'Hai ý „rất dễ thương“ và „chưa có kinh nghiệm“ có quan hệ gì với nhau?',
+        o: ['Tương phản: tuy A nhưng B (một ý tốt, một ý không tốt)',
+            'Bổ sung cùng chiều: không chỉ A mà còn B',
+            'Chia phần: một phần A, một phần B'],
+        a: 0,
+        e: '„nett“ là điểm <b>cộng</b>, „keine Erfahrung“ là điểm <b>trừ</b>, câu sau „Das macht uns unsicher“ nhấn mạnh điểm trừ → <b>zwar … aber</b> (tuy … nhưng).' },
+      why: '<b>zwar … aber</b> = tuy … nhưng: thừa nhận một điểm tốt rồi đưa ra điểm ngược lại.',
+      traps: {
+        a: '<b>nicht nur … sondern (auch)</b> = không chỉ … mà còn. Bẫy: nghe rất trôi chảy. Nhưng hai ý phải <b>cùng chiều</b> (đều tốt hoặc đều xấu). Ở đây một tốt, một xấu. Hơn nữa thường thiếu „auch“.',
+        b: '<b>teils … teils</b> = phần thì …, phần thì … (Das Wetter war teils sonnig, teils regnerisch). Bẫy: cũng là cặp liên từ. Nhưng nó chia <b>một tổng thể</b> thành nhiều phần, không diễn tả sự tương phản „tuy … nhưng“.'
+      },
+      rule: 'Cặp liên từ: <b>zwar … aber</b> (tương phản) · <b>nicht nur … sondern auch</b> (cùng chiều) · <b>teils … teils</b> (chia phần) · <b>weder … noch</b> (không … cũng không).',
+      transfer: { s: 'Das Hotel war ___ ziemlich teuer, ___ das Frühstück war wirklich ausgezeichnet.',
+        o: ['zwar … aber','nicht nur … sondern','teils … teils'], a: 0,
+        e: '„teuer“ (điểm trừ) ↔ „Frühstück ausgezeichnet“ (điểm cộng) → tương phản → <b>zwar … aber</b>.' }
+    },
+    {
+      n: 25,
+      ctx: 'Aber in zwei Wochen ist hoffentlich alles geschafft. Und dann ___ ich alle Bücher und Hefte in die Ecke legen und erst einmal ein paar Tage gar nichts tun.',
+      options: [{k:'a',t:'werde'},{k:'b',t:'wollte'},{k:'c',t:'würde'}],
+      answer: 'a',
+      diag: { q: '„In zwei Wochen … Und dann …“ – Louise đang nói về điều gì?',
+        o: ['Một kế hoạch chắc chắn trong tương lai','Một mong ước không có thật (giả định)','Một dự định trong quá khứ'],
+        a: 0,
+        e: '„in zwei Wochen“ + „dann“ → tương lai, và Louise <b>chắc chắn</b> sẽ làm → <b>Futur I: werde + Infinitiv</b>.' },
+      why: '<b>werde</b> – Futur I (werden + Infinitiv cuối câu: legen … tun) cho kế hoạch trong tương lai.',
+      traps: {
+        b: '<b>wollte</b> = Präteritum của wollen („đã muốn“). Bẫy: „muốn“ nghe hợp nghĩa! Nhưng mạch văn là <b>tương lai</b> („in zwei Wochen“, „dann“), không phải quá khứ.',
+        c: '<b>würde</b> = Konjunktiv II, diễn tả điều <b>giả định / không thật</b> („tôi sẽ … nếu như …“). Bẫy: tiếng Việt dịch „sẽ“ ≈ würde. Nhưng Louise không giả định gì – đó là kế hoạch thật.'
+      },
+      rule: '<b>werde + Inf.</b> = sẽ (thật, tương lai) · <b>würde + Inf.</b> = sẽ (giả định, lịch sự) · <b>wollte</b> = đã muốn (quá khứ).',
+      transfer: { s: 'Nächstes Jahr ___ ich mein Studium beenden und danach eine Weltreise machen.',
+        o: ['werde','wollte','würde'], a: 0,
+        e: '„Nächstes Jahr“ → tương lai, kế hoạch thật, không có điều kiện „nếu“ nào → <b>werde</b>.' }
+    },
+    {
+      n: 26,
+      ctx: 'Und dann werde ich … ein paar Tage gar nichts tun. ___ freue ich mich schon riesig.',
+      options: [{k:'a',t:'Dafür'},{k:'b',t:'Danach'},{k:'c',t:'Darauf'}],
+      answer: 'c',
+      diag: { q: '„sich freuen“ + giới từ nào khi niềm vui hướng tới một việc <b>sắp xảy ra</b> (tương lai)?',
+        o: ['auf','über','für'],
+        a: 0,
+        e: '<b>sich freuen auf</b> = mong chờ (việc tương lai) · <b>sich freuen über</b> = vui vì (việc đã/đang xảy ra) · <b>sich freuen für jdn</b> = mừng cho ai. Ở đây kỳ nghỉ còn ở phía trước → auf → <b>darauf</b>.' },
+      why: '<b>Darauf</b> = auf + das (việc được nghỉ ngơi). <i>sich freuen auf etwas</i> = háo hức chờ đợi.',
+      traps: {
+        a: '<b>Dafür</b> → <i>sich freuen für jdn</i> = mừng cho ai đó (Ich freue mich für dich!). Bẫy: „für“ rất quen thuộc. Nhưng Louise mừng về <b>kỳ nghỉ của chính mình</b>, không phải mừng cho người khác.',
+        b: '<b>Danach</b> = sau đó. Bẫy: câu trước có „und dann …“ nên „danach“ nghe hợp mạch thời gian! Nhưng „freue ich mich riesig“ cần <b>đối tượng của niềm vui</b> (Worauf freust du dich?) chứ không cần mốc thời gian.'
+      },
+      rule: 'Động từ + giới từ cố định → thay bằng <b>da(r) + giới từ</b>: sich freuen auf → <b>darauf</b>; sich freuen über → <b>darüber</b>.',
+      transfer: { s: 'Nächste Woche fahren wir endlich ans Meer. ___ freuen sich die Kinder schon seit Monaten.',
+        o: ['Darauf','Darüber','Dafür'], a: 0,
+        e: 'Chuyến đi <b>chưa diễn ra</b> (nächste Woche) → mong chờ → <i>sich freuen auf</i> → <b>Darauf</b>. Nếu chuyến đi đã xong thì mới là „darüber“.' }
+    },
+    {
+      n: 27,
+      ctx: 'Wir wollten doch schon lange Bad Homburg besuchen und im Taunus wandern. Was hältst du ___?',
+      options: [{k:'a',t:'darüber'},{k:'b',t:'davon'},{k:'c',t:'dazu'}],
+      answer: 'b',
+      diag: { q: 'Động từ „halten“ khi mang nghĩa „đánh giá, nghĩ sao về …“ đi với giới từ nào?',
+        o: ['halten von + Dativ','halten über + Akkusativ','halten zu + Dativ'],
+        a: 0,
+        e: 'Cụm cố định: <b>Was hältst du von …?</b> = Bạn thấy … thế nào? Thay cho cả ý tưởng phía trước → <b>davon</b>.' },
+      why: '<b>davon</b> – <i>etwas von etwas halten</i> = có ý kiến về. „Was hältst du davon?“ = Bạn thấy ý này thế nào?',
+      traps: {
+        a: '<b>darüber</b>. Bẫy: <i>denken über, sprechen über</i> (nghĩ về, nói về) nên „über“ nghe rất tự nhiên. Nhưng động từ ở đây là <b>halten</b> → chỉ đi với <b>von</b>.',
+        c: '<b>dazu</b>. Bẫy: <i>Was sagst du dazu?</i> (Bạn nói gì về việc đó?) rất giống! Nhưng „sagen“ đi với „zu“, còn „halten“ đi với „von“. (<i>zu jdm halten</i> lại là „đứng về phía ai“.)'
+      },
+      rule: '<b>halten von</b> (đánh giá) · <b>sagen zu</b> (bình luận) · <b>denken an</b> (nhớ tới) · <b>nachdenken über</b> (suy ngẫm về).',
+      transfer: { s: 'Ehrlich gesagt ___ ich nicht viel von dem neuen Chef.',
+        o: ['halte','denke','sage'], a: 0,
+        e: 'Có „von“ + nghĩa „đánh giá“ → <b>halten von</b>: <i>nicht viel von jdm halten</i> = không đánh giá cao ai. Lần này ngược lại: biết giới từ, phải tìm động từ.' }
+    },
+    {
+      n: 28,
+      ctx: 'Hören „deine“ Kinder auf dich oder tanzen sie ___ noch immer auf der Nase herum?',
+      options: [{k:'a',t:'dich'},{k:'b',t:'dir'},{k:'c',t:'sich'}],
+      answer: 'b',
+      diag: { q: 'Thành ngữ „<b>jemandem</b> auf der Nase herumtanzen“ (leo lên đầu ai ngồi). „jemandem“ là cách (Kasus) nào?',
+        o: ['Dativ','Akkusativ','Đại từ phản thân'],
+        a: 0,
+        e: '„jemand<b>em</b>“ = Dativ. Dativ ở đây giống „sở hữu“: nhảy trên mũi <b>của bạn</b> → <b>dir</b>.' },
+      why: '<b>dir</b> – Dativ trong thành ngữ <i>jemandem auf der Nase herumtanzen</i>. Với bộ phận cơ thể, tiếng Đức hay dùng Dativ thay cho sở hữu.',
+      traps: {
+        a: '<b>dich</b> (Akkusativ). Bẫy thị giác: ngay trước đó có „Hören die Kinder auf <b>dich</b>“ (auf + Akk) → mắt bạn „copy“ theo! Nhưng thành ngữ này cần <b>Dativ</b>.',
+        c: '<b>sich</b> chỉ dùng khi chủ ngữ và đối tượng là <b>cùng một người</b>. Chủ ngữ là „sie“ (bọn trẻ), còn mũi bị nhảy lên là của „du“ → không phản thân.'
+      },
+      rule: 'Dativ + bộ phận cơ thể: <i>Ich wasche <b>mir</b> die Hände · Er tritt <b>mir</b> auf den Fuß · Das geht <b>mir</b> auf die Nerven.</i>',
+      transfer: { s: 'Pass doch auf! Du bist ___ gerade auf den Fuß getreten.',
+        o: ['mir','mich','sich'], a: 0,
+        e: '<i>jemandem auf den Fuß treten</i> – Dativ + bộ phận cơ thể (bàn chân <b>của tôi</b>) → <b>mir</b>.' }
+    },
+    {
+      n: 29,
+      ctx: 'Es ist bestimmt nicht so leicht, einen zweijährigen Jungen und ein vierjähriges Mädchen den ganzen Tag ___.',
+      options: [{k:'a',t:'beschäftigen lassen'},{k:'b',t:'beschäftigt zu sein'},{k:'c',t:'zu beschäftigen'}],
+      answer: 'c',
+      diag: { q: 'Trong câu có tân ngữ Akkusativ „einen Jungen und ein Mädchen“. Ai làm hành động với bọn trẻ?',
+        o: ['Agnieszka (du) chủ động làm cho bọn trẻ bận rộn / chơi với chúng',
+            'Bọn trẻ tự bận rộn',
+            'Agnieszka nhờ người khác làm thay'],
+        a: 0,
+        e: 'Có tân ngữ → cần động từ <b>chủ động</b>: <i>jemanden beschäftigen</i> (giữ cho ai bận / chơi với ai). Sau „Es ist nicht leicht, …“ → <b>zu + Infinitiv</b>.' },
+      why: '<b>zu beschäftigen</b> – „Es ist nicht leicht, + (Objekt) + zu + Infinitiv“. <i>Kinder beschäftigen</i> = trông và cho trẻ chơi.',
+      traps: {
+        a: '<b>beschäftigen lassen</b> = để/nhờ người khác làm. Bẫy: dài, nghe „xịn“. Nhưng sau „Es ist nicht leicht, …“ bắt buộc có <b>zu</b>, và ý câu không phải nhờ người khác.',
+        b: '<b>beschäftigt zu sein</b> = (bản thân) bận rộn. Bẫy lớn: „beschäftigt sein“ (bận) là cụm quá quen! Nhưng câu có <b>tân ngữ</b> „einen Jungen und ein Mädchen“ → phải là động từ chủ động có tân ngữ.'
+      },
+      rule: 'Es ist leicht/schwer/wichtig, … <b>zu + Infinitiv</b>. Có tân ngữ Akkusativ → động từ <b>chủ động</b>.',
+      transfer: { s: 'Es ist gar nicht so einfach, so viele neue Wörter auf einmal ___.',
+        o: ['zu behalten','behalten zu sein','behalten lassen'], a: 0,
+        e: 'Tân ngữ „so viele neue Wörter“ + „Es ist nicht einfach, …“ → <b>zu + Infinitiv chủ động</b>: zu behalten (ghi nhớ).' }
+    },
+    {
+      n: 30,
+      ctx: 'Bestimmt hast du schon einen Weg gefunden, ___ du mit den Kindern zurechtkommst.',
+      options: [{k:'a',t:'weshalb'},{k:'b',t:'wie'},{k:'c',t:'wo'}],
+      answer: 'b',
+      diag: { q: '„einen Weg finden“ – chữ „Weg“ ở đây mang nghĩa gì?',
+        o: ['Cách thức, phương pháp (nghĩa bóng)','Con đường, địa điểm (nghĩa đen)','Lý do'],
+        a: 0,
+        e: '„einen Weg finden“ = tìm ra <b>cách</b>. Câu hỏi cho cách thức là <b>wie</b> (như thế nào).' },
+      why: '<b>wie</b> – <i>einen Weg / eine Lösung finden, wie …</i> = tìm ra cách để …',
+      traps: {
+        a: '<b>weshalb</b> = vì sao. „Weg“ không chỉ lý do, nên không hợp nghĩa.',
+        c: '<b>wo</b> = ở đâu, nơi mà. Bẫy lớn: „Weg“ = con đường → não nghĩ ngay nơi chốn → „wo“. Nhưng „Weg“ ở đây là nghĩa bóng = <b>phương pháp</b> → wie.'
+      },
+      rule: 'Nhìn danh từ trước chỗ trống: <b>Weg/Möglichkeit/Lösung</b> → wie · <b>Grund</b> → warum/weshalb · <b>Ort/Stadt</b> → wo.',
+      transfer: { s: 'Wir müssen dringend eine Lösung finden, ___ wir die Kosten senken können.',
+        o: ['wie','wo','weshalb'], a: 0,
+        e: '„eine Lösung finden“ = tìm giải pháp, tức là <b>cách</b> để giảm chi phí → <b>wie</b>.' }
+    }
+  ]
+},
+
+/* ---------------------------------------------------------
+   2. ĐỀ GỐC – TEIL 2
+   --------------------------------------------------------- */
+{
+  id: 't2',
+  title: 'Sprachbausteine Teil 2 – Im Restaurant',
+  tag: 'Đề gốc',
+  level: 'B1',
+  type: 'bank',
+  instr: 'Lesen Sie den folgenden Text und entscheiden Sie, welches Wort aus dem Kasten (A–O) in die Lücken 31–40 passt. Sie können jedes Wort im Kasten nur einmal verwenden. Nicht alle Wörter passen in den Text.',
+  bank: [
+    {k:'A', t:'ALS',     p:'liên từ/giới từ: khi, như là, với tư cách là, hơn'},
+    {k:'B', t:'BEHÄLT',  p:'động từ ngôi 3 SỐ ÍT, cần tân ngữ (behalten = giữ lại; etw. anbehalten = vẫn mặc/đeo)'},
+    {k:'C', t:'BEREIT',  p:'tính từ: sẵn sàng (bereit zu/für + …)'},
+    {k:'D', t:'BLEIBT',  p:'động từ ngôi 3 SỐ ÍT, không có tân ngữ (bleiben = ở lại, giữ nguyên)'},
+    {k:'E', t:'DAGEGEN', p:'trạng từ: ngược lại, trái lại'},
+    {k:'F', t:'FERTIG',  p:'tính từ: xong (fertig mit + Dativ)'},
+    {k:'G', t:'GEHÖREN', p:'động từ SỐ NHIỀU: thuộc về; „gehören + nơi chốn“ = nên được đặt ở'},
+    {k:'H', t:'JEDER',   p:'đại từ: mỗi người, ai cũng'},
+    {k:'I', t:'KLAR',    p:'tính từ: rõ ràng; jdm etw. klarmachen = làm cho ai hiểu rõ'},
+    {k:'J', t:'MANCHER', p:'đại từ: một số người; „so mancher“ = không ít người'},
+    {k:'K', t:'MIT',     p:'giới từ + Dativ: với, bằng'},
+    {k:'L', t:'TAKT',    p:'danh từ giống đực: sự tế nhị (Taktgefühl); nhịp'},
+    {k:'M', t:'TIPP',    p:'danh từ giống đực: mẹo, lời khuyên'},
+    {k:'N', t:'WAS',     p:'đại từ: cái gì; đại từ quan hệ thay cho cả mệnh đề'},
+    {k:'O', t:'WINK',    p:'danh từ giống đực: cái vẫy tay ra hiệu, cử chỉ'}
+  ],
+  text: `Im Restaurant
+
+Eine unterhaltsame, schöne und gesellige Zeit. Das stellt man sich unter einem guten Essen vor. Störend wirkt da der anschauliche Erlebnisbericht der letzten Operation im Krankenhaus oder das Klingeln des Handys. Sowohl Gastgeber als auch Gast sollen alles dafür tun, dass das gemeinsame Essen Freude macht. Das Handy stellt man selbstverständlich ab. Das Essen beginnt, wenn der Gastgeber zur Serviette greift oder zum Gruß sein Glas erhebt.
+
+Besonders bei Kindern ein unbeliebtes Thema: die richtige Körperhaltung beim Essen. Die Arme {31} nicht auf den Tisch und die Hände nicht unter den Tisch. Man sitzt gerade, ohne unruhig hin und her zu rücken. Die Beine werden nebeneinander gestellt, nicht übereinander gelegt. Die Schuhe {32} man in jedem Fall an.
+
+Nur keine Angst vor guten Restaurants mit ihrem Luxus! Denn je besser die Küche, umso aufmerksamer ist in der Regel das Personal. Doch schon bei der Anrede der Bedienung steht so {33} vor einem Problem. Die Bedienung {34} „Fräulein“ an den Tisch zu rufen, ist in Zeiten der Gleichberechtigung veraltet. „Herr Ober“ oder „Bedienung“ ist {35} noch möglich, aber auch schon etwas ungewöhnlich. Am besten versucht man, sich Blickkontakt zu verschaffen, um mit einem kleinen {36} mit der Hand den Kellner an den Tisch zu bitten.
+
+Zudem gibt es zwischen Gast und Service eine Zeichensprache. Schließt der Gast die Speisekarte und legt sie auf den Tisch, ist dies für den Kellner das Signal, die Bestellung aufzunehmen. Ist man mit dem Essen {37}, legt man das Besteck parallel nebeneinander auf den rechten Tellerrand. Der Kellner wird dann abräumen. Macht man hingegen nur eine Pause, wird es gekreuzt oder offen auf den Teller gelegt.
+
+Beim Bezahlen ist {38} gefragt. Übernimmt ein Gastgeber die Kosten, macht er dies dem Kellner {39}. Ein „Bringen Sie mir bitte die Rechnung“ reicht da völlig aus. Möchte man hingegen getrennt bezahlen, {40} durchaus üblich ist, teilt man dies ebenfalls rechtzeitig der Bedienung mit. In Deutschland gibt man, je nach Zufriedenheit mit dem Service und der Höhe der Gesamtsumme, zwischen drei und zehn Prozent Trinkgeld. Ist man mit dem Service unzufrieden gewesen, gibt man kein Trinkgeld.`,
+  questions: [
+    {
+      n: 31, answer: 'G',
+      ctx: 'Die Arme ___ nicht auf den Tisch und die Hände nicht unter den Tisch.',
+      need: 'một <b>động từ chia số nhiều</b> (chủ ngữ: „Die Arme“) đi với hướng „auf den Tisch“ (Akkusativ)',
+      diag: { q: 'Câu „Die Arme ___ nicht auf den Tisch“ đang thiếu thành phần gì?',
+        o: ['Động từ chia SỐ NHIỀU (vì chủ ngữ „Die Arme“ số nhiều)','Động từ chia số ít','Một tính từ'],
+        a: 0,
+        e: 'Câu chưa có động từ. Chủ ngữ <b>Die Arme</b> (những cánh tay) là số nhiều → động từ phải có đuôi <b>-en</b>. Trong hộp chỉ có một động từ số nhiều: GEHÖREN.' },
+      why: '<b>GEHÖREN</b> – <i>etwas gehört (nicht) auf den Tisch</i> = (không) nên đặt lên bàn. Đây là cách nói quy tắc lịch sự.',
+      traps: {
+        D: '<b>BLEIBT</b>. Bẫy: „tay để yên trên bàn“ nghe hợp nghĩa. Nhưng 1) „bleibt“ là <b>số ít</b>, chủ ngữ „Die Arme“ số nhiều; 2) „bleiben“ đi với nơi chốn Dativ (auf dem Tisch), còn ở đây là „auf <b>den</b> Tisch“ (hướng – Akkusativ).',
+        B: '<b>BEHÄLT</b> là số ít và cần tân ngữ (behält etwas). Không khớp với chủ ngữ số nhiều „Die Arme“.'
+      },
+      rule: 'Luôn kiểm tra <b>chủ ngữ số ít hay số nhiều</b> trước khi chọn động từ. <i>Das gehört nicht hierher.</i> = Cái đó không nên ở đây.',
+      transfer: { s: 'Handys ___ beim Essen nicht auf den Tisch.',
+        o: ['gehören','bleibt','behält'], a: 0,
+        e: 'Chủ ngữ „Handys“ số nhiều + „auf den Tisch“ (hướng) → <b>gehören</b>.' }
+    },
+    {
+      n: 32, answer: 'B',
+      ctx: 'Die Schuhe ___ man in jedem Fall an.',
+      need: 'một <b>động từ số ít có tân ngữ</b> (chủ ngữ là „man“, tân ngữ là „Die Schuhe“), kết hợp với „an“ cuối câu',
+      diag: { q: 'Chủ ngữ thật sự của câu „Die Schuhe ___ man in jedem Fall an“ là gì?',
+        o: ['„man“ (số ít) – còn „Die Schuhe“ là tân ngữ đứng đầu câu','„Die Schuhe“ (số nhiều)','Câu không có chủ ngữ'],
+        a: 0,
+        e: 'Tiếng Đức có thể đưa tân ngữ lên đầu câu. Chủ ngữ ở đây là <b>man</b> (số ít). Vậy cần động từ số ít <b>có tân ngữ</b>: <i>etwas anbehalten</i> → <b>behält … an</b>.' },
+      why: '<b>BEHÄLT</b> – <i>anbehalten</i> (động từ tách): <i>Man behält die Schuhe an</i> = người ta vẫn mang giày (không cởi ra).',
+      traps: {
+        D: '<b>BLEIBT</b> – bẫy kinh điển! „Giày vẫn để nguyên“ đúng nghĩa. Nhưng: 1) có „man“ làm chủ ngữ → cần động từ có tân ngữ; 2) nếu „Die Schuhe“ là chủ ngữ thì phải là „bleiben“ (số nhiều). „Die Schuhe bleibt man an“ sai ngữ pháp.',
+        G: '<b>GEHÖREN</b> là số nhiều, nhưng chủ ngữ là „man“ (số ít) → „man gehören“ sai.'
+      },
+      rule: 'Thấy <b>man</b> trong câu → nó gần như luôn là chủ ngữ → động từ chia ngôi 3 <b>số ít</b>. Từ đứng đầu câu <b>chưa chắc</b> là chủ ngữ!',
+      transfer: { s: 'Bei der Feier ___ er seine Jacke den ganzen Abend an.',
+        o: ['behält','bleibt','gehören'], a: 0,
+        e: 'Chủ ngữ „er“ + tân ngữ „seine Jacke“ + „an“ → <b>anbehalten → behält … an</b>.' }
+    },
+    {
+      n: 33, answer: 'J',
+      ctx: 'Doch schon bei der Anrede der Bedienung steht so ___ vor einem Problem.',
+      need: 'một <b>đại từ đứng sau „so“</b>, đi với động từ số ít: „so mancher“ = không ít người',
+      diag: { q: 'Nhìn từ <b>ngay trước</b> chỗ trống: „so ___“. Cụm cố định nào tồn tại?',
+        o: ['so mancher = không ít người','so jeder = mọi người','so was = như thế'],
+        a: 0,
+        e: '<b>so mancher</b> là cụm cố định = khá nhiều người, không ít người. „so jeder“ không tồn tại.' },
+      why: '<b>MANCHER</b> – <i>so mancher</i> = không ít người (đi với động từ số ít: steht).',
+      traps: {
+        H: '<b>JEDER</b>. Bẫy rất mạnh: „Jeder steht vor einem Problem“ hoàn toàn đúng ngữ pháp! Nhưng phía trước có <b>„so“</b>: „so jeder“ không phải tiếng Đức chuẩn. Luôn đọc cả từ <b>đứng trước</b> chỗ trống.',
+        N: '<b>WAS</b>: „so was“ (khẩu ngữ = cái như thế) không làm chủ ngữ chỉ người „steht vor einem Problem“.'
+      },
+      rule: 'Đọc <b>2 từ trước và sau</b> chỗ trống, không chỉ đọc câu theo nghĩa. <i>so mancher</i> = không ít người · <i>manch ein</i> = không ít (cái/người).',
+      transfer: { s: 'Bei dieser schwierigen Prüfung ist schon so ___ Kandidat durchgefallen.',
+        o: ['mancher','jeder','was'], a: 0,
+        e: '„so ___ Kandidat“ → <b>so mancher Kandidat</b> = không ít thí sinh. „so jeder“ không tồn tại.' }
+    },
+    {
+      n: 34, answer: 'K',
+      ctx: 'Die Bedienung ___ „Fräulein“ an den Tisch zu rufen, ist in Zeiten der Gleichberechtigung veraltet.',
+      need: 'một <b>giới từ chỉ cách xưng hô</b>: jdn <b>mit</b> „Fräulein“ rufen/ansprechen',
+      diag: { q: '„Fräulein“ đóng vai trò gì trong câu?',
+        o: ['Từ dùng để gọi (gọi ai BẰNG từ gì)','Chủ ngữ của câu','Nơi chốn'],
+        a: 0,
+        e: '„Fräulein“ là <b>từ xưng hô</b>. Tiếng Đức: <i>jemanden <b>mit</b> „Sie“ / „du“ / „Fräulein“ ansprechen</i> (gọi ai bằng …).' },
+      why: '<b>MIT</b> – <i>jdn mit „…“ rufen/ansprechen</i> = gọi ai bằng từ „…“.',
+      traps: {
+        A: '<b>ALS</b>. Bẫy: <i>jemanden als … bezeichnen</i> (gọi ai là …) có tồn tại! Nhưng với <b>rufen / ansprechen</b> (gọi, xưng hô) thì dùng <b>mit</b>.'
+      },
+      rule: '<i>jdn <b>mit</b> „Sie“ ansprechen</i> (xưng hô bằng) ≠ <i>jdn <b>als</b> Experten bezeichnen</i> (coi/gọi ai là).',
+      transfer: { s: 'In Deutschland spricht man Erwachsene, die man nicht kennt, ___ „Sie“ an.',
+        o: ['mit','als','was'], a: 0,
+        e: '„ansprechen“ + từ xưng hô → <b>mit</b> „Sie“ ansprechen.' }
+    },
+    {
+      n: 35, answer: 'E',
+      ctx: '[„Fräulein“ ist veraltet.] „Herr Ober“ oder „Bedienung“ ist ___ noch möglich, aber auch schon etwas ungewöhnlich.',
+      need: 'một <b>trạng từ chỉ sự đối lập</b> với câu trước (Fräulein: lỗi thời ↔ Herr Ober: vẫn được)',
+      diag: { q: 'Câu trước: „Fräulein“ đã lỗi thời. Câu này: „Herr Ober“ vẫn còn dùng được. Hai câu có quan hệ gì?',
+        o: ['Đối lập (còn … thì, ngược lại)','Bổ sung cùng chiều','Nguyên nhân – kết quả'],
+        a: 0,
+        e: 'Lỗi thời ↔ vẫn dùng được → <b>đối lập</b> → <b>dagegen</b> (trái lại).' },
+      why: '<b>DAGEGEN</b> – trạng từ đối lập: <i>A ist veraltet. B ist dagegen noch möglich.</i>',
+      traps: {
+        A: '<b>ALS</b>. Bẫy: đầu bài có „Sowohl … als (auch)“ nên „als“ đã quen mắt. Nhưng „als“ không đứng một mình làm trạng từ đối lập.',
+        I: '<b>KLAR</b>: „ist klar noch möglich“ sai cả trật tự lẫn nghĩa.'
+      },
+      rule: 'Trạng từ đối lập đứng sau động từ: <b>dagegen / hingegen / jedoch</b>.',
+      transfer: { s: 'Mein Bruder treibt jeden Tag Sport. Ich ___ lese lieber Bücher.',
+        o: ['dagegen','als','klar'], a: 0,
+        e: 'Anh trai chơi thể thao ↔ tôi thích đọc sách → đối lập → <b>dagegen</b>.' }
+    },
+    {
+      n: 36, answer: 'O',
+      ctx: 'Am besten versucht man, sich Blickkontakt zu verschaffen, um mit einem kleinen ___ mit der Hand den Kellner an den Tisch zu bitten.',
+      need: 'một <b>danh từ giống đực/trung</b> (einem kleinen) chỉ <b>cử chỉ bằng tay</b>',
+      diag: { q: 'Từ nào trong câu cho biết chỗ trống là một hành động cơ thể?',
+        o: ['„mit der Hand“','„Blickkontakt“','„den Kellner“'],
+        a: 0,
+        e: '„mit der Hand“ → một <b>cử chỉ</b> bằng tay → <b>Wink</b> (cái vẫy tay ra hiệu).' },
+      why: '<b>WINK</b> – <i>mit einem kleinen Wink</i> = bằng một cái vẫy tay nhỏ.',
+      traps: {
+        M: '<b>TIPP</b>. Bẫy: cũng là danh từ giống đực (einem kleinen Tipp ✓ ngữ pháp), và bài đang nói về nhà hàng nên dễ nghĩ đến tiền boa! Nhưng „Tipp“ = lời khuyên/mẹo; tiền boa là „Trinkgeld“. Và có „<b>mit der Hand</b>“ → cử chỉ → Wink.',
+        L: '<b>TAKT</b>: „mit einem kleinen Takt mit der Hand“ vô nghĩa.'
+      },
+      rule: 'Khi nhiều từ cùng đúng ngữ pháp, tìm <b>từ khóa nghĩa</b> trong câu (ở đây: mit der Hand).',
+      transfer: { s: 'Der Polizist gab dem Autofahrer mit einem kurzen ___ zu verstehen, dass er anhalten soll.',
+        o: ['Wink','Tipp','Takt'], a: 0,
+        e: 'Cảnh sát ra hiệu cho tài xế dừng xe → cử chỉ → <b>Wink</b>.' }
+    },
+    {
+      n: 37, answer: 'F',
+      ctx: 'Ist man mit dem Essen ___, legt man das Besteck parallel nebeneinander auf den rechten Tellerrand.',
+      need: 'một <b>tính từ đi với „mit“</b>: fertig mit etwas sein = đã làm xong',
+      diag: { q: 'Việc đặt dao nĩa song song cho thấy điều gì về bữa ăn?',
+        o: ['Đã ăn xong','Sẵn sàng bắt đầu ăn','Đã hiểu rõ món ăn'],
+        a: 0,
+        e: 'Đặt dao nĩa song song → bồi bàn dọn đi → <b>ăn xong rồi</b>. <i>mit etwas fertig sein</i> = làm xong việc gì.' },
+      why: '<b>FERTIG</b> – <i>mit dem Essen fertig sein</i> = ăn xong.',
+      traps: {
+        C: '<b>BEREIT</b>. Bẫy tiếng Anh: „ready“ có thể là cả <i>fertig</i> lẫn <i>bereit</i>! Nhưng <i>bereit</i> = sẵn sàng cho việc <b>sắp</b> làm (bereit zu/für). Ở đây đã ăn <b>xong</b> và đi với „mit“ → fertig.',
+        I: '<b>KLAR</b>: <i>mit etwas klarkommen</i> = xoay xở được, không hợp nghĩa.'
+      },
+      rule: '<b>fertig mit</b> (đã xong) ≠ <b>bereit zu/für</b> (sẵn sàng làm). Đừng dịch qua tiếng Anh!',
+      transfer: { s: 'Bist du schon ___ mit den Hausaufgaben? Dann können wir los.',
+        o: ['fertig','bereit','klar'], a: 0,
+        e: 'Có „mit den Hausaufgaben“ + „thì mình đi được rồi“ → đã làm xong → <b>fertig</b>.' }
+    },
+    {
+      n: 38, answer: 'L',
+      ctx: 'Beim Bezahlen ist ___ gefragt. Übernimmt ein Gastgeber die Kosten, macht er dies dem Kellner …',
+      need: 'một <b>danh từ chỉ phẩm chất</b> cần có: „X ist gefragt“ = cần đến X',
+      diag: { q: '„X ist gefragt“ = cần đến X. Đoạn sau mô tả cách báo với bồi bàn một cách khéo léo. Vậy khi thanh toán cần gì?',
+        o: ['Sự tế nhị, khéo léo','Lời khuyên','Một cái vẫy tay'],
+        a: 0,
+        e: 'Đoạn này nói về việc thanh toán <b>khéo léo</b>, kín đáo → <b>Takt</b> (Taktgefühl = sự tế nhị).' },
+      why: '<b>TAKT</b> – <i>Takt ist gefragt</i> = cần sự tế nhị.',
+      traps: {
+        M: '<b>TIPP</b>. Bẫy: thấy „Bezahlen“ là nghĩ ngay tiền boa! Nhưng tiền boa là „Trinkgeld“ (cuối bài). „Tipp ist gefragt“ = cần lời khuyên → lệch nghĩa.',
+        O: '<b>WINK</b> đã dùng ở câu 36, và „Wink ist gefragt“ không hợp nghĩa.'
+      },
+      rule: 'Cụm: <i>Takt / Geduld / Kreativität ist gefragt</i> = cần sự tế nhị / kiên nhẫn / sáng tạo.',
+      transfer: { s: 'Wenn man mit Freunden über den Tod eines Angehörigen spricht, ist viel ___ gefragt.',
+        o: ['Takt','Tipp','Wink'], a: 0,
+        e: 'Chủ đề nhạy cảm (cái chết) → cần sự tế nhị → <b>Takt</b>.' }
+    },
+    {
+      n: 39, answer: 'I',
+      ctx: 'Übernimmt ein Gastgeber die Kosten, macht er dies dem Kellner ___.',
+      need: 'một từ ghép với „machen“ + Dativ: <b>jdm etwas klarmachen</b> = làm cho ai hiểu rõ',
+      diag: { q: 'Chủ nhà muốn bồi bàn <b>hiểu rằng</b> mình sẽ trả tiền. Cụm „jdm etwas ___ machen“ nào mang nghĩa đó?',
+        o: ['klarmachen – làm cho ai hiểu rõ','fertigmachen – làm cho ai kiệt sức','bereitmachen – chuẩn bị'],
+        a: 0,
+        e: '<b>jemandem etwas klarmachen</b> = giải thích cho ai hiểu rõ.' },
+      why: '<b>KLAR</b> – <i>jdm etwas klarmachen</i>.',
+      traps: {
+        F: '<b>FERTIG</b>. Bẫy nguy hiểm: „fertigmachen“ ghép được với machen! Nhưng <i>jemanden fertigmachen</i> = hành hạ, làm ai suy sụp (khẩu ngữ) – nghĩa hoàn toàn khác.',
+        C: '<b>BEREIT</b>: <i>etwas bereitmachen</i> = chuẩn bị, không đi với Dativ „dem Kellner“ theo nghĩa này.'
+      },
+      rule: 'Động từ ghép với machen: <b>klarmachen</b> (làm rõ) · <b>fertigmachen</b> (làm xong / hành hạ) · <b>bekanntmachen</b> (công bố).',
+      transfer: { s: 'Ich habe ihm deutlich ___gemacht, dass ich mit seiner Arbeit nicht zufrieden bin.',
+        o: ['klar','fertig','bereit'], a: 0,
+        e: 'Muốn người kia <b>hiểu rõ</b> sự không hài lòng → <b>klargemacht</b>.' }
+    },
+    {
+      n: 40, answer: 'N',
+      ctx: 'Möchte man hingegen getrennt bezahlen, ___ durchaus üblich ist, teilt man dies ebenfalls rechtzeitig der Bedienung mit.',
+      need: 'một <b>đại từ quan hệ thay cho cả mệnh đề</b> trước (việc trả tiền riêng)',
+      diag: { q: 'Cái gì „durchaus üblich ist“ (khá phổ biến)?',
+        o: ['Cả việc „getrennt bezahlen“ (một mệnh đề)','Một danh từ giống đực','Một người'],
+        a: 0,
+        e: 'Điều phổ biến là <b>việc trả tiền riêng</b> – cả một mệnh đề. Đại từ quan hệ thay cho cả mệnh đề là <b>was</b>.' },
+      why: '<b>WAS</b> – đại từ quan hệ thay cho cả mệnh đề phía trước: <i>…, was durchaus üblich ist.</i>',
+      traps: {
+        A: '<b>ALS</b>. Bẫy: „als üblich gelten“ có tồn tại. Nhưng sau dấu phẩy, động từ „ist“ đứng <b>cuối</b> → đây là mệnh đề quan hệ, cần một chủ ngữ → was.',
+        H: '<b>JEDER</b> không mở đầu được mệnh đề phụ (động từ cuối câu).'
+      },
+      rule: '<b>was</b> thay cho cả một mệnh đề: <i>Er kam zu spät, <b>was</b> mich ärgerte.</i>',
+      transfer: { s: 'Er hat die Prüfung schon beim ersten Versuch bestanden, ___ niemand erwartet hatte.',
+        o: ['was','das','als'], a: 0,
+        e: 'Điều không ai ngờ là <b>cả việc</b> anh ấy đỗ ngay lần đầu → <b>was</b>. „das“ sẽ cần một danh từ giống trung đứng trước.' }
+    }
+  ]
+},
+
+/* ---------------------------------------------------------
+   3. B2+ – TEIL 1 (trắc nghiệm, nâng cấp)
+   --------------------------------------------------------- */
+{
+  id: 'b1',
+  title: 'B2+ · Teil 1 – E-Mail aus Zürich',
+  tag: 'Nâng cấp',
+  level: 'B2+',
+  type: 'mc',
+  instr: 'Lesen Sie den folgenden Text und entscheiden Sie, welches Wort (a, b oder c) in die jeweilige Lücke passt. (Các bẫy ở đây là phiên bản „khó hơn“ của những lỗi trong đề gốc.)',
+  text: `Lieber Jonas,
+
+mein Umzug nach Zürich liegt inzwischen schon drei Monate {51}, und erst jetzt komme ich endlich dazu, dir ausführlich zu schreiben. Der eigentliche Grund, {52} ich mich melde, ist allerdings eine Neuigkeit – doch dazu später.
+
+Die neue Stelle gefällt mir im Großen und Ganzen gut. {53} ich anfangs jeden Morgen eine knappe Stunde im Stau stand, fahre ich mittlerweile mit dem Fahrrad ins Büro – das ist schneller und hält fit. Mit meinen Kollegen verstehe ich mich prima, nur mein Vorgesetzter ist ziemlich {54}: Er nimmt jede noch so sachliche Kritik sofort persönlich. Ehrlich gesagt geht {55} das manchmal ganz schön auf die Nerven.
+
+Auch die Wohnungssuche war ein echtes Abenteuer. Hätte ich gewusst, wie teuer die Mieten hier sind, {56} ich mir von Anfang an etwas außerhalb gesucht. Besonders {57} habe ich mich geärgert, dass mir niemand gesagt hat, dass man hier für fast jede Besichtigung eine komplette Bewerbungsmappe braucht. Und erst die Formulare der Gemeinde! Sämtliche Anträge sind innerhalb von vierzehn Tagen nach dem Einzug {58}, sonst droht eine Gebühr.
+
+Und jetzt die Neuigkeit: Man hat mir angeboten, ab dem Frühjahr ein Projekt in Wien zu leiten. Ob ich zusage, hängt vor allem {59} ab, ob meine Partnerin dort ebenfalls eine Stelle findet. Im Moment habe ich ehrlich gesagt {60} Zeit {60b} Nerven, mich um alles gleichzeitig zu kümmern – aber das wird schon.
+
+Melde dich bald!
+Herzliche Grüße
+Dein Markus`,
+  questions: [
+    {
+      n: 51,
+      ctx: 'Mein Umzug nach Zürich liegt inzwischen schon drei Monate ___.',
+      options: [{k:'a',t:'her'},{k:'b',t:'zurück'},{k:'c',t:'vorüber'}],
+      answer: 'b',
+      diag: { q: 'Động từ chính trong câu này là gì?',
+        o: ['liegen („liegt … ___“)','sein','kommen'],
+        a: 0,
+        e: 'Động từ là <b>liegen</b>. Cụm cố định: <b>etwas liegt + Zeit + zurück</b> (việc gì đã cách đây …). Còn „her“ chỉ đi với <b>Es ist … her</b>.' },
+      why: '<b>zurück</b> – <i>etwas liegt drei Monate zurück</i> = việc đó đã cách đây ba tháng.',
+      traps: {
+        a: '<b>her</b> – bẫy trực tiếp từ câu 21 đề gốc! Bạn nhớ „ein halbes Jahr her“ nên chọn ngay. Nhưng „her“ chỉ đi với <b>„Es ist … her“</b>. Ở đây động từ là <b>liegt</b> → <b>zurückliegen</b>.',
+        c: '<b>vorüber</b> = vorbei (đã qua): <i>Der Sturm ist vorüber</i>. Không đi với „liegen“ + khoảng thời gian.'
+      },
+      rule: '<b>Es ist</b> + Zeit + <b>her</b> = <b>Etwas liegt</b> + Zeit + <b>zurück</b>. Nhìn <b>động từ</b> để chọn từ đi kèm!',
+      transfer: { s: 'Unser letztes Treffen ___ schon fast zwei Jahre zurück.',
+        o: ['liegt','ist','war'], a: 0,
+        e: 'Ngược lại: thấy „zurück“ → động từ phải là <b>liegt</b>. (Nếu dùng „ist“ thì phải là „her“.)' }
+    },
+    {
+      n: 52,
+      ctx: 'Der eigentliche Grund, ___ ich mich melde, ist allerdings eine Neuigkeit.',
+      options: [{k:'a',t:'wie'},{k:'b',t:'weshalb'},{k:'c',t:'wofür'}],
+      answer: 'b',
+      diag: { q: 'Danh từ đứng ngay trước chỗ trống là „Grund“. Nó cần đi với từ để hỏi nào?',
+        o: ['warum / weshalb (lý do)','wie (cách thức)','wofür (để làm gì / cho cái gì)'],
+        a: 0,
+        e: '<b>Grund</b> (lý do) → <b>warum / weshalb</b>: <i>der Grund, weshalb …</i>' },
+      why: '<b>weshalb</b> – <i>der Grund, weshalb/warum …</i> = lý do mà …',
+      traps: {
+        a: '<b>wie</b> – bẫy đảo ngược câu 30 đề gốc! Ở đó „<b>Weg</b>“ → wie (đúng). Ở đây danh từ là „<b>Grund</b>“ → weshalb. Không học thuộc đáp án, hãy nhìn <b>danh từ</b> đứng trước.',
+        c: '<b>wofür</b> = für + was (cho cái gì, để làm gì). Bẫy: nghe trang trọng. Nhưng chuẩn là <i>der Grund, warum/weshalb …</i> hoặc <i>der Grund, aus dem …</i>.'
+      },
+      rule: '<b>der Grund</b>, weshalb/warum · <b>der Weg</b>, wie · <b>der Ort</b>, wo · <b>der Zweck</b>, wofür.',
+      transfer: { s: 'Niemand kennt den wahren Grund, ___ sie so plötzlich gekündigt hat.',
+        o: ['weshalb','wie','wo'], a: 0,
+        e: '„den wahren Grund“ → lý do → <b>weshalb</b>.' }
+    },
+    {
+      n: 53,
+      ctx: '___ ich anfangs jeden Morgen eine knappe Stunde im Stau stand, fahre ich mittlerweile mit dem Fahrrad ins Büro.',
+      options: [{k:'a',t:'Als'},{k:'b',t:'Während'},{k:'c',t:'Wenn'}],
+      answer: 'b',
+      diag: { q: 'So sánh thì của hai vế: „stand“ (quá khứ, „anfangs“) – „fahre ich mittlerweile“ (hiện tại). Hai vế có quan hệ gì?',
+        o: ['Đối lập: trước đây thế này, còn bây giờ thế kia','Hai việc xảy ra cùng một lúc trong quá khứ','Điều kiện: nếu … thì …'],
+        a: 0,
+        e: 'Trước đây kẹt xe ↔ bây giờ đi xe đạp → <b>đối lập</b>. <b>während</b> có nghĩa thứ hai: „trong khi (đó)“ = tương phản.' },
+      why: '<b>Während</b> – ngoài nghĩa „trong lúc“, còn mang nghĩa <b>đối lập</b>: <i>Während A früher …, macht B heute …</i>',
+      traps: {
+        a: '<b>Als</b>. Bẫy từ câu 23 đề gốc: „anfangs … stand“ là quá khứ → phản xạ chọn als! Nhưng mệnh đề chính ở <b>hiện tại</b> („fahre … mittlerweile“). „Als“ cần mệnh đề chính cũng ở quá khứ. Ở đây là <b>so sánh trước/nay</b> → während.',
+        c: '<b>Wenn</b> + quá khứ = „mỗi khi“ (lặp lại). Mệnh đề chính ở hiện tại → không hợp.'
+      },
+      rule: '<b>während</b>: 1) trong lúc (đồng thời) 2) <b>trong khi đó, ngược lại</b> (đối lập). <b>als</b>: một lần quá khứ, cả hai vế đều quá khứ.',
+      transfer: { s: '___ mein Bruder extrem sparsam ist, gibt meine Schwester ihr ganzes Geld für Reisen aus.',
+        o: ['Während','Als','Wenn'], a: 0,
+        e: 'Anh tiết kiệm ↔ chị tiêu hết tiền → đối lập → <b>Während</b>.' }
+    },
+    {
+      n: 54,
+      ctx: 'Nur mein Vorgesetzter ist ziemlich ___: Er nimmt jede noch so sachliche Kritik sofort persönlich.',
+      options: [{k:'a',t:'empfänglich'},{k:'b',t:'empfindlich'},{k:'c',t:'empfindsam'}],
+      answer: 'b',
+      diag: { q: 'Phần sau dấu „:“ giải thích tính từ. „Nimmt jede Kritik sofort persönlich“ là tính cách thế nào?',
+        o: ['Dễ tự ái, nhạy cảm theo nghĩa tiêu cực','Biết lắng nghe, dễ tiếp thu góp ý','Tinh tế, giàu cảm xúc (tích cực)'],
+        a: 0,
+        e: 'Coi mọi lời góp ý là xúc phạm cá nhân → <b>dễ tự ái</b> → <b>empfindlich</b>.' },
+      why: '<b>empfindlich</b> = nhạy cảm, dễ tự ái (người); dễ bị tổn thương (da, thiết bị).',
+      traps: {
+        a: '<b>empfänglich</b> (für etwas) = dễ tiếp nhận: <i>für Kritik empfänglich</i> = biết tiếp thu góp ý → <b>ngược nghĩa</b>! Bẫy cùng gốc giống erkrankt/gekränkt ở đề gốc.',
+        c: '<b>empfindsam</b> = giàu cảm xúc, tinh tế (thường tích cực, văn chương). Bẫy: cũng là „nhạy cảm“. Nhưng không mang nghĩa tự ái.'
+      },
+      rule: 'Cùng gốc khác nghĩa: <b>empfindlich</b> (dễ tự ái/dễ hỏng) · <b>empfindsam</b> (giàu cảm xúc) · <b>empfänglich für</b> (dễ tiếp nhận).',
+      transfer: { s: 'Meine Haut ist sehr ___ – in der Sonne bekomme ich sofort einen Sonnenbrand.',
+        o: ['empfindlich','empfänglich','empfindsam'], a: 0,
+        e: 'Da dễ bị tổn thương → <b>empfindlich</b> (nghĩa vật lý). Empfindsam chỉ dùng cho tâm hồn.' }
+    },
+    {
+      n: 55,
+      ctx: 'Ehrlich gesagt geht ___ das manchmal ganz schön auf die Nerven.',
+      options: [{k:'a',t:'mich'},{k:'b',t:'mir'},{k:'c',t:'sich'}],
+      answer: 'b',
+      diag: { q: 'Chủ ngữ của động từ „geht“ là gì?',
+        o: ['„das“ (việc sếp hay tự ái)','„ich“','„mein Vorgesetzter“'],
+        a: 0,
+        e: '<i>Das geht <b>mir</b> auf die Nerven.</i> Chủ ngữ là <b>das</b>; người bị làm phiền đứng ở <b>Dativ</b>.' },
+      why: '<b>mir</b> – <i>jemandem auf die Nerven gehen</i> (làm ai phát bực) cần Dativ – giống hệt <i>jemandem auf der Nase herumtanzen</i> ở đề gốc.',
+      traps: {
+        a: '<b>mich</b>. Bẫy dịch: „làm <b>tôi</b> bực“ → nghĩ là tân ngữ trực tiếp → Akkusativ. Nhưng thành ngữ này dùng <b>Dativ</b> (jemandem).',
+        c: '<b>sich</b>: chủ ngữ là „das“, không thể „tự làm mình bực“ → không phản thân.'
+      },
+      rule: 'Thành ngữ cơ thể + Dativ: <i>jdm auf die Nerven gehen · jdm auf der Nase herumtanzen · jdm auf den Fuß treten</i>.',
+      transfer: { s: 'Der Lärm der Baustelle geht ___ schon seit Wochen auf die Nerven.',
+        o: ['meinen Nachbarn','meine Nachbarn','meiner Nachbarn'], a: 0,
+        e: 'Cần <b>Dativ số nhiều</b>: die Nachbarn → den Nachbar<b>n</b> → <b>meinen Nachbarn</b>. Đây là bản nâng cấp: không còn là đại từ mà là danh từ.' }
+    },
+    {
+      n: 56,
+      ctx: 'Hätte ich gewusst, wie teuer die Mieten hier sind, ___ ich mir von Anfang an etwas außerhalb gesucht.',
+      options: [{k:'a',t:'würde'},{k:'b',t:'wäre'},{k:'c',t:'hätte'}],
+      answer: 'c',
+      diag: { q: '„Hätte ich gewusst, …“ là loại câu gì?',
+        o: ['Điều kiện không thật trong QUÁ KHỨ (giá mà lúc đó …)','Kế hoạch trong tương lai','Kể lại sự việc thật trong quá khứ'],
+        a: 0,
+        e: 'Giả định về quá khứ → <b>Konjunktiv II Vergangenheit</b>: hätte/wäre + Partizip II ở <b>cả hai vế</b>. „suchen“ đi với <b>haben</b> → <b>hätte … gesucht</b>.' },
+      why: '<b>hätte</b> – <i>Hätte ich das gewusst, hätte ich … gesucht.</i> (suchen → haben).',
+      traps: {
+        a: '<b>würde</b>. Bẫy từ câu 25 đề gốc: „würde = sẽ (giả định)“. Nhưng cuối câu là Partizip II „gesucht“ → giả định <b>quá khứ</b> cần <b>hätte/wäre</b>, không phải würde.',
+        b: '<b>wäre</b> dùng cho động từ chuyển động/thay đổi trạng thái (wäre gefahren, wäre geblieben). „suchen“ đi với <b>haben</b>.'
+      },
+      rule: 'Giả định quá khứ: <b>hätte/wäre + Partizip II</b>. Chọn hätte hay wäre theo Perfekt của động từ (hat gesucht → hätte gesucht; ist angekommen → wäre angekommen).',
+      transfer: { s: 'Wenn der Zug pünktlich gewesen wäre, ___ ich rechtzeitig zum Vorstellungsgespräch angekommen.',
+        o: ['wäre','hätte','würde'], a: 0,
+        e: 'Lần này „ankommen“ → Perfekt với <b>sein</b> (ist angekommen) → <b>wäre</b> angekommen. Nếu bạn chỉ học thuộc „hätte“ thì sẽ bị lừa ở đây!' }
+    },
+    {
+      n: 57,
+      ctx: 'Besonders ___ habe ich mich geärgert, dass mir niemand gesagt hat, dass man … eine Bewerbungsmappe braucht.',
+      options: [{k:'a',t:'darauf'},{k:'b',t:'darüber'},{k:'c',t:'davon'}],
+      answer: 'b',
+      diag: { q: 'Động từ „sich ärgern“ (bực mình) đi với giới từ nào?',
+        o: ['über + Akkusativ','auf + Akkusativ','von + Dativ'],
+        a: 0,
+        e: '<b>sich ärgern über</b> → <b>darüber</b>.' },
+      why: '<b>darüber</b> – <i>sich über etwas ärgern</i>.',
+      traps: {
+        a: '<b>darauf</b>. Bẫy từ câu 26 đề gốc: bạn vừa học „sich freuen auf → darauf“ và chọn theo quán tính. Nhưng động từ ở đây là <b>sich ärgern</b> → <b>über</b>.',
+        c: '<b>davon</b>: „sich ärgern“ không đi với „von“.'
+      },
+      rule: 'Học động từ + giới từ thành <b>cặp</b>: sich ärgern über · sich freuen auf/über · sich beschweren über · sich wundern über.',
+      transfer: { s: 'Sie hat ihr Examen mit Auszeichnung bestanden und freut sich riesig ___.',
+        o: ['darüber','darauf','davon'], a: 0,
+        e: 'Kỳ thi <b>đã xong</b> → vui vì việc đã xảy ra → <i>sich freuen über</i> → <b>darüber</b>. (Không phải darauf như đề gốc vì sự việc đã qua!)' }
+    },
+    {
+      n: 58,
+      ctx: 'Sämtliche Anträge sind innerhalb von vierzehn Tagen nach dem Einzug ___, sonst droht eine Gebühr.',
+      options: [{k:'a',t:'auszufüllen'},{k:'b',t:'ausgefüllt zu werden'},{k:'c',t:'ausfüllen zu lassen'}],
+      answer: 'a',
+      diag: { q: 'Câu này có nghĩa là gì? (gợi ý: „sonst droht eine Gebühr“ = nếu không sẽ bị phạt)',
+        o: ['Các đơn PHẢI được điền (bắt buộc)','Các đơn đã được điền xong','Ai đó nhờ người khác điền đơn'],
+        a: 0,
+        e: '<b>sein + zu + Infinitiv</b> = müssen/können + bị động: <i>Die Anträge sind auszufüllen</i> = <i>Die Anträge müssen ausgefüllt werden</i>.' },
+      why: '<b>auszufüllen</b> – cấu trúc <i>sein + zu + Infinitiv</i> (bị động mang nghĩa bắt buộc), rất hay gặp ở văn bản hành chính B2+.',
+      traps: {
+        b: '<b>ausgefüllt zu werden</b>. Bẫy: có „werden“ nên trông giống bị động! Nhưng „sind … ausgefüllt zu werden“ không phải cấu trúc tồn tại. Hoặc <i>müssen ausgefüllt werden</i> (không có zu), hoặc <i>sind auszufüllen</i>.',
+        c: '<b>ausfüllen zu lassen</b>. Bẫy giống „beschäftigen lassen“ ở câu 29 đề gốc. „sind … ausfüllen zu lassen“ sai cấu trúc.'
+      },
+      rule: '<b>sein + zu + Inf.</b> = müssen/können + Passiv: <i>Der Antrag ist bis Freitag einzureichen.</i> = phải được nộp.',
+      transfer: { s: 'Jeder Schaden ist unverzüglich der Versicherung ___.',
+        o: ['zu melden','gemeldet zu werden','melden zu lassen'], a: 0,
+        e: '„ist … zu melden“ = phải được báo → <b>sein + zu + Infinitiv</b>.' }
+    },
+    {
+      n: 59,
+      ctx: 'Ob ich zusage, hängt vor allem ___ ab, ob meine Partnerin dort ebenfalls eine Stelle findet.',
+      options: [{k:'a',t:'darauf'},{k:'b',t:'davon'},{k:'c',t:'darüber'}],
+      answer: 'b',
+      diag: { q: 'Nhìn cuối câu: „hängt … <b>ab</b>“. Động từ tách „abhängen“ đi với giới từ nào?',
+        o: ['von + Dativ','auf + Akkusativ','über + Akkusativ'],
+        a: 0,
+        e: '<b>abhängen von</b> → <b>davon</b>. Tiểu từ „ab“ cuối câu chính là manh mối.' },
+      why: '<b>davon</b> – <i>von etwas abhängen</i> = phụ thuộc vào.',
+      traps: {
+        a: '<b>darauf</b>. Bẫy tinh vi: <i>Es kommt darauf an, ob …</i> cũng nghĩa là „tùy thuộc vào“! Nhưng đó là <b>ankommen auf</b>. Ở đây là <b>abhängen von</b> – nhìn tiểu từ „ab“ ở cuối.',
+        c: '<b>darüber</b>: „abhängen“ không đi với „über“.'
+      },
+      rule: 'Cùng nghĩa „tùy thuộc“ nhưng khác giới từ: <b>abhängen von</b> ≠ <b>ankommen auf</b>.',
+      transfer: { s: 'Ob das Konzert draußen stattfindet, kommt ganz ___ an, wie das Wetter wird.',
+        o: ['darauf','davon','darüber'], a: 0,
+        e: 'Lần này động từ là „kommt … <b>an</b>“ → <b>ankommen auf</b> → <b>darauf</b>. Nếu bạn chỉ thuộc „davon“ thì sẽ bị lừa!' }
+    },
+    {
+      n: 60,
+      ctx: 'Im Moment habe ich ehrlich gesagt ___ Zeit ___ Nerven, mich um alles gleichzeitig zu kümmern – aber das wird schon.',
+      options: [{k:'a',t:'entweder … oder'},{k:'b',t:'weder … noch'},{k:'c',t:'nicht nur … sondern auch'}],
+      answer: 'b',
+      diag: { q: '„– aber das wird schon“ (nhưng rồi sẽ ổn thôi) cho biết câu trước mang sắc thái gì?',
+        o: ['Tiêu cực: không có cả hai thứ','Tích cực: có đủ cả hai thứ','Chỉ chọn một trong hai'],
+        a: 0,
+        e: '„aber das wird schon“ là câu tự an ủi → câu trước nói về khó khăn: <b>không có thời gian, cũng không có tinh thần</b> → <b>weder … noch</b>.' },
+      why: '<b>weder … noch</b> = không … cũng không (phủ định cả hai).',
+      traps: {
+        a: '<b>entweder … oder</b> = hoặc … hoặc (chọn một). Không hợp nghĩa: Markus thiếu <b>cả</b> thời gian <b>lẫn</b> sức lực.',
+        c: '<b>nicht nur … sondern auch</b> – bẫy giống câu 24 đề gốc: nghe rất trôi. Nhưng nghĩa thành „có cả thời gian lẫn tinh thần“ → mâu thuẫn với „aber das wird schon“.'
+      },
+      rule: 'Đọc câu <b>sau</b> chỗ trống để biết sắc thái (aber, trotzdem, deshalb …). <b>weder … noch</b> đã mang nghĩa phủ định – không thêm „nicht/kein“.',
+      transfer: { s: 'Er hat ___ angerufen ___ eine Nachricht geschrieben – ich weiß nicht, ob er überhaupt kommt.',
+        o: ['weder … noch','entweder … oder','nicht nur … sondern auch'], a: 0,
+        e: '„Tôi không biết anh ấy có đến không“ → anh ấy <b>không gọi, cũng không nhắn</b> → <b>weder … noch</b>.' }
+    }
+  ]
+},
+
+/* ---------------------------------------------------------
+   4. B2+ – TEIL 2 (ngân hàng từ, nâng cấp)
+   --------------------------------------------------------- */
+{
+  id: 'b2',
+  title: 'B2+ · Teil 2 – Smalltalk im Berufsleben',
+  tag: 'Nâng cấp',
+  level: 'B2+',
+  type: 'bank',
+  instr: 'Lesen Sie den Text und entscheiden Sie, welches Wort aus dem Kasten (A–O) in die Lücken 61–70 passt. Jedes Wort nur einmal. Nicht alle Wörter passen. (Có những cặp từ „song sinh“ – chỉ một từ đúng!)',
+  bank: [
+    {k:'A', t:'ANGEBRACHT',   p:'tính từ: phù hợp, nên làm (nghĩa TÍCH CỰC); không đi với Dativ người'},
+    {k:'B', t:'AUF',          p:'giới từ: cần một danh từ theo sau'},
+    {k:'C', t:'DARAUF',       p:'trạng từ ghép (da + auf): thay cho một ý/mệnh đề, KHÔNG đứng trước danh từ'},
+    {k:'D', t:'DAVON',        p:'trạng từ ghép (da + von): abhängen von, halten von …'},
+    {k:'E', t:'GELTEN',       p:'động từ SỐ NHIỀU: gelten als = được coi là'},
+    {k:'F', t:'GILT',         p:'động từ SỐ ÍT: gelten; „Als Faustregel gilt: …“'},
+    {k:'G', t:'MANCH',        p:'dạng rút gọn, đứng trước „ein“: manch ein = không ít'},
+    {k:'H', t:'MANCHER',      p:'đại từ/quán từ có đuôi: mancher Kontakt (KHÔNG đi với „ein“)'},
+    {k:'I', t:'UMGEKEHRT',    p:'trạng từ: ngược lại, trong tình huống đảo ngược'},
+    {k:'J', t:'UMSO',         p:'trạng từ đi với so sánh hơn: je …, umso …'},
+    {k:'K', t:'UNANGEBRACHT', p:'tính từ: không phù hợp, không nên (nghĩa TIÊU CỰC)'},
+    {k:'L', t:'VORBEHALTEN',  p:'jdm vorbehalten sein = (quyền) dành riêng cho ai'},
+    {k:'M', t:'WAS',          p:'đại từ quan hệ thay cho cả mệnh đề, có thể làm CHỦ NGỮ'},
+    {k:'N', t:'WODURCH',      p:'trạng từ quan hệ (nhờ đó, do đó) – KHÔNG làm chủ ngữ được'},
+    {k:'O', t:'ZÄHLEN',       p:'động từ SỐ NHIỀU: zählen zu + Dativ = thuộc nhóm'}
+  ],
+  text: `Smalltalk im Berufsleben – mehr als nur Plauderei
+
+Viele unterschätzen ihn, dabei entscheidet er oft über den ersten Eindruck: der Smalltalk. Ob beim Geschäftsessen, auf einer Messe oder in der Kaffeeküche – wer die ungeschriebenen Regeln kennt, ist klar im Vorteil. Als Faustregel {61}: Leichte Themen wie Reisen, Kultur oder sogar das Wetter sind immer unverfänglich. Politik, Religion und Gehalt {62} dagegen zu den Tabuthemen, zumindest solange man sein Gegenüber kaum kennt. Schon {63} ein vielversprechender Kontakt ist an einer unbedachten Bemerkung gescheitert.
+
+Wichtig ist auch, wer das Gespräch eröffnet. In der Regel ist es dem Ranghöheren {64}, den ersten Schritt zu machen. Wird man {65} selbst angesprochen, sollte man nicht nur knapp antworten, sondern eine Gegenfrage stellen – so signalisiert man echtes Interesse. Je entspannter die Atmosphäre, {66} leichter fällt es beiden Seiten, ins Gespräch zu kommen.
+
+Humor ist erlaubt, aber mit Vorsicht zu genießen. Ironie wird in internationalen Runden leicht missverstanden, {67} im schlimmsten Fall zu peinlichen Situationen führen kann. Ebenso {68} ist es, sein Gegenüber ständig zu unterbrechen. Wer hingegen aufmerksam zuhört und Blickkontakt hält, wirkt sympathisch und kompetent.
+
+Und wie beendet man ein Gespräch, ohne unhöflich zu wirken? Ein kurzer Hinweis {69} einen weiteren Termin oder der Wunsch, noch andere Gäste zu begrüßen, ist völlig legitim. Wer sich zum Abschied für das nette Gespräch bedankt, hinterlässt einen positiven Eindruck – und genau {70} kommt es schließlich an.`,
+  questions: [
+    {
+      n: 61, answer: 'F',
+      ctx: 'Als Faustregel ___: Leichte Themen wie Reisen, Kultur oder sogar das Wetter sind immer unverfänglich.',
+      need: 'một <b>động từ số ít</b> ở vị trí 2; cụm cố định „Als Faustregel gilt: …“',
+      diag: { q: '„Als Faustregel“ đứng ở vị trí 1, sau chỗ trống là dấu „:“. Chỗ trống cần gì?',
+        o: ['Động từ chia SỐ ÍT ở vị trí 2 (chủ ngữ là cả nội dung sau dấu „:“)','Động từ chia số nhiều','Một danh từ'],
+        a: 0,
+        e: 'Câu tiếng Đức: động từ ở <b>vị trí 2</b>. Chủ ngữ là cả quy tắc sau dấu „:“ → coi là <b>số ít</b> → <b>gilt</b>.' },
+      why: '<b>GILT</b> – cụm cố định <i>Als Faustregel gilt: …</i> (Quy tắc chung là: …).',
+      traps: {
+        E: '<b>GELTEN</b> – bẫy số ít/số nhiều (như BLEIBT/GEHÖREN đề gốc). Bạn thấy „Leichte Themen“ số nhiều phía sau dấu „:“ → chọn gelten. Nhưng đó là câu <b>khác</b>; chủ ngữ của „Als Faustregel ___“ là cả quy tắc → số ít.',
+        O: '<b>ZÄHLEN</b>: „Als Faustregel zählen“ không phải cụm tồn tại, và zählen cần „zu“.'
+      },
+      rule: '<i>Als Faustregel gilt: … · Es gilt: … · Hier gilt das Motto: …</i>',
+      transfer: { s: 'Als oberstes Prinzip ___ in unserem Geschäft: Der Kunde hat immer recht.',
+        o: ['gilt','gelten','zählt'], a: 0,
+        e: '„Als oberstes Prinzip ___: …“ → cùng cấu trúc → <b>gilt</b>.' }
+    },
+    {
+      n: 62, answer: 'O',
+      ctx: 'Politik, Religion und Gehalt ___ dagegen zu den Tabuthemen.',
+      need: 'một <b>động từ số nhiều</b> đi với <b>„zu + Dativ“</b>: zählen zu = thuộc nhóm',
+      diag: { q: 'Nhìn <b>giới từ</b> sau chỗ trống: „___ dagegen <b>zu</b> den Tabuthemen“. Động từ nào đi với „zu“ theo nghĩa „thuộc nhóm“?',
+        o: ['zählen zu (= gehören zu)','gelten als','halten von'],
+        a: 0,
+        e: '<b>zählen zu + Dativ</b> = thuộc vào nhóm. „gelten“ lại đi với „<b>als</b>“.' },
+      why: '<b>ZÄHLEN</b> – <i>zu den Tabuthemen zählen</i> = thuộc nhóm chủ đề cấm kỵ.',
+      traps: {
+        E: '<b>GELTEN</b> – bẫy tinh vi nhất bài: số nhiều ✓, nghĩa gần ✓ („được coi là cấm kỵ“). Nhưng „gelten“ đi với „<b>als</b>“: <i>gelten als Tabuthemen</i>. Ở đây có „<b>zu</b> den“ → zählen.',
+        F: '<b>GILT</b> là số ít; chủ ngữ có 3 danh từ nối bằng „und“ → số nhiều.'
+      },
+      rule: '<b>zählen zu / gehören zu</b> + Dativ (thuộc nhóm) ≠ <b>gelten als</b> + Nom. (được coi là). Giới từ quyết định động từ!',
+      transfer: { s: 'Zürich und Genf ___ zu den teuersten Städten der Welt.',
+        o: ['zählen','gelten','gilt'], a: 0,
+        e: 'Có „<b>zu</b> den teuersten Städten“ → <b>zählen</b>. (Nếu là „gelten“ thì phải viết: gelten als die teuersten Städte.)' }
+    },
+    {
+      n: 63, answer: 'G',
+      ctx: 'Schon ___ ein vielversprechender Kontakt ist an einer unbedachten Bemerkung gescheitert.',
+      need: 'một từ đứng <b>trước „ein“</b>: „manch ein“ = không ít',
+      diag: { q: 'Sau chỗ trống đã có quán từ „<b>ein</b>“. Vậy từ trong chỗ trống phải ở dạng nào?',
+        o: ['Dạng rút gọn, không đuôi (vì „ein“ đã là quán từ)','Có đuôi -er như quán từ','Một động từ'],
+        a: 0,
+        e: 'Một cụm danh từ chỉ có <b>một</b> quán từ mang đuôi. Đã có „ein“ → dùng dạng rút gọn <b>manch</b>: <i>manch ein Kontakt</i>.' },
+      why: '<b>MANCH</b> – <i>manch ein …</i> = không ít … (phiên bản trang trọng hơn của „so mancher“).',
+      traps: {
+        H: '<b>MANCHER</b> – bẫy từ câu 33 đề gốc („so mancher“)! Nhưng „mancher“ tự nó đã là quán từ, không thể đứng cùng „ein“: „mancher ein Kontakt“ ✗. Đúng: <i>mancher vielversprechende Kontakt</i> HOẶC <i>manch ein vielversprechender Kontakt</i>.'
+      },
+      rule: '<i>so mancher Kontakt</i> = <i>manch ein Kontakt</i> = không ít mối quan hệ. Không bao giờ hai quán từ có đuôi đứng cạnh nhau.',
+      transfer: { s: 'In diesem Viertel steht ___ ein altes Haus schon seit Jahren leer.',
+        o: ['manch','mancher','manches'], a: 0,
+        e: 'Có „<b>ein</b>“ phía sau → <b>manch</b> ein altes Haus.' }
+    },
+    {
+      n: 64, answer: 'L',
+      ctx: 'In der Regel ist es dem Ranghöheren ___, den ersten Schritt zu machen.',
+      need: 'một từ đi với <b>Dativ người</b> („dem Ranghöheren“): jdm vorbehalten sein = dành riêng cho ai',
+      diag: { q: '„dem Ranghöheren“ (người có cấp bậc cao hơn) ở Dativ. Câu này có nghĩa là gì?',
+        o: ['Quyền mở lời trước thuộc về người cấp cao hơn','Người cấp cao thấy việc mở lời là phù hợp','Việc mở lời không phù hợp với người cấp cao'],
+        a: 0,
+        e: '<b>jdm vorbehalten sein</b> = (quyền, đặc quyền) dành riêng cho ai. Đây là tính từ/Partizip đi với <b>Dativ người</b>.' },
+      why: '<b>VORBEHALTEN</b> – <i>Das ist dem Chef vorbehalten.</i> = Việc đó chỉ sếp mới được làm.',
+      traps: {
+        A: '<b>ANGEBRACHT</b>. Bẫy: <i>Es ist angebracht, den ersten Schritt zu machen</i> đúng ngữ pháp! Nhưng có „<b>dem Ranghöheren</b>“ (Dativ người) – „angebracht“ không đi với Dativ người.',
+        K: '<b>UNANGEBRACHT</b>: ngoài lỗi Dativ, nghĩa thành „người cấp cao không nên mở lời“ – ngược với quy tắc giao tiếp.'
+      },
+      rule: 'Kiểm tra <b>Dativ người</b> trong câu → cần từ đi với Dativ: vorbehalten, überlassen, bewusst, wichtig …',
+      transfer: { s: 'Die endgültige Entscheidung ist allein der Geschäftsführung ___.',
+        o: ['vorbehalten','angebracht','zählen'], a: 0,
+        e: '„der Geschäftsführung“ (Dativ) + „allein“ (chỉ riêng) → <b>vorbehalten</b>.' }
+    },
+    {
+      n: 65, answer: 'I',
+      ctx: '[Der Ranghöhere macht den ersten Schritt.] Wird man ___ selbst angesprochen, sollte man nicht nur knapp antworten, sondern eine Gegenfrage stellen.',
+      need: 'một <b>trạng từ</b> nghĩa „ngược lại / trong tình huống đảo ngược“',
+      diag: { q: 'Câu trước: người khác (cấp cao) chủ động mở lời. Câu này: <b>mình</b> được bắt chuyện. Quan hệ là gì?',
+        o: ['Tình huống đảo ngược vai','Tăng cấp (càng … càng)','Nguyên nhân'],
+        a: 0,
+        e: 'Đảo vai: lần này mình là người được hỏi → <b>umgekehrt</b> (ngược lại).' },
+      why: '<b>UMGEKEHRT</b> = ngược lại, trong trường hợp đảo ngược.',
+      traps: {
+        J: '<b>UMSO</b> – bẫy hình thức: cùng mở đầu „um-“! Nhưng „umso“ chỉ dùng với <b>so sánh hơn</b> (umso besser, je … umso …). Ở đây không có so sánh hơn nào.'
+      },
+      rule: '<b>umgekehrt</b> (đảo ngược vai/tình huống) · <b>umso + so sánh hơn</b> (càng …).',
+      transfer: { s: 'Ich helfe dir bei Mathe, und ___ hilfst du mir bei Deutsch.',
+        o: ['umgekehrt','umso','dagegen'], a: 0,
+        e: 'Đảo vai: tôi giúp bạn – bạn giúp tôi → <b>umgekehrt</b>.' }
+    },
+    {
+      n: 66, answer: 'J',
+      ctx: 'Je entspannter die Atmosphäre, ___ leichter fällt es beiden Seiten, ins Gespräch zu kommen.',
+      need: 'vế sau của cấu trúc <b>„je + so sánh hơn …, umso/desto + so sánh hơn“</b>',
+      diag: { q: 'Câu mở đầu bằng „<b>Je</b> entspannter …“. Vế sau bắt buộc mở đầu bằng gì?',
+        o: ['desto / umso + so sánh hơn','als + so sánh hơn','so wie'],
+        a: 0,
+        e: 'Cấu trúc cố định: <b>Je + Komparativ …, desto/umso + Komparativ …</b> (càng … càng …).' },
+      why: '<b>UMSO</b> – <i>Je …, umso leichter …</i> = càng … thì càng dễ …',
+      traps: {
+        I: '<b>UMGEKEHRT</b>: không đi với so sánh hơn và không hoàn thành cấu trúc „je …“.'
+      },
+      rule: '<b>je … desto/umso …</b> (cả hai vế đều có so sánh hơn). Ví dụ: <i>Je mehr man übt, desto sicherer wird man.</i>',
+      transfer: { s: 'Je früher du dich anmeldest, ___ günstiger ist der Kurs.',
+        o: ['umso','als','so'], a: 0,
+        e: '„Je früher …“ → vế sau <b>umso</b> günstiger. Bẫy „als“: thấy so sánh hơn là nghĩ „als“, nhưng không có gì để so sánh với „als“.' }
+    },
+    {
+      n: 67, answer: 'M',
+      ctx: 'Ironie wird in internationalen Runden leicht missverstanden, ___ im schlimmsten Fall zu peinlichen Situationen führen kann.',
+      need: 'một <b>đại từ quan hệ thay cho cả mệnh đề</b>, làm <b>chủ ngữ</b> cho „führen kann“',
+      diag: { q: 'Cái gì „có thể dẫn đến tình huống ngượng ngùng“?',
+        o: ['Việc châm biếm bị hiểu lầm (cả mệnh đề trước)','Chỉ riêng danh từ „Ironie“','„internationale Runden“'],
+        a: 0,
+        e: 'Điều gây ngượng là <b>việc bị hiểu lầm</b> – cả mệnh đề. Và mệnh đề sau cần <b>chủ ngữ</b> cho „führen kann“ → <b>was</b>.' },
+      why: '<b>WAS</b> – thay cho cả mệnh đề và làm chủ ngữ: <i>…, was zu … führen kann</i>.',
+      traps: {
+        N: '<b>WODURCH</b> – bẫy B2+: „wodurch“ cũng nối cả mệnh đề (do đó)! Nhưng nó là trạng từ, <b>không làm chủ ngữ</b> được. „führen kann“ thì cần chủ ngữ. Đúng sẽ là: <i>…, wodurch es zu peinlichen Situationen <b>kommen</b> kann</i>.'
+      },
+      rule: 'Tìm chủ ngữ của mệnh đề quan hệ: thiếu chủ ngữ → <b>was</b>; đã có chủ ngữ → <b>wodurch / weshalb</b> …',
+      transfer: { s: 'Er hat seinen Fehler sofort öffentlich zugegeben, ___ ich sehr respektiere.',
+        o: ['was','wodurch','das'], a: 0,
+        e: 'Điều tôi tôn trọng là <b>cả việc</b> anh ấy nhận lỗi; „respektiere“ cần tân ngữ → <b>was</b>. „wodurch“ không làm tân ngữ được.' }
+    },
+    {
+      n: 68, answer: 'K',
+      ctx: '[Ironie kann zu peinlichen Situationen führen.] Ebenso ___ ist es, sein Gegenüber ständig zu unterbrechen. Wer hingegen aufmerksam zuhört, wirkt sympathisch.',
+      need: 'một <b>tính từ nghĩa tiêu cực</b> („ebenso“ nối với ý tiêu cực trước đó, câu sau có „hingegen“ + ý tích cực)',
+      diag: { q: '„Ebenso“ (cũng như vậy) nối với câu trước về Ironie. Câu trước nói về Ironie theo hướng nào?',
+        o: ['Tiêu cực – rủi ro, gây ngượng','Tích cực – nên dùng','Trung lập'],
+        a: 0,
+        e: 'Ironie → „peinliche Situationen“ (tiêu cực). „Ebenso“ = cũng tiêu cực như vậy. Câu sau „Wer <b>hingegen</b> zuhört …“ là ý tích cực đối lập → câu này tiêu cực → <b>unangebracht</b>.' },
+      why: '<b>UNANGEBRACHT</b> = không phù hợp, không nên. Ngắt lời người khác liên tục là bất lịch sự.',
+      traps: {
+        A: '<b>ANGEBRACHT</b> – bẫy phân cực: ngữ pháp hoàn hảo! Nhưng nghĩa thành „ngắt lời liên tục <b>cũng nên làm</b>“ – vô lý. Câu sau có „<b>hingegen</b>“ + ý tốt → câu này phải là ý xấu.'
+      },
+      rule: 'Dùng các <b>từ nối</b> (ebenso, hingegen, dagegen, jedoch) để xác định câu mang nghĩa <b>tích cực hay tiêu cực</b>.',
+      transfer: { s: 'Laute Telefongespräche im Ruheabteil finde ich völlig ___ – das stört alle anderen Fahrgäste.',
+        o: ['unangebracht','angebracht','vorbehalten'], a: 0,
+        e: '„das stört alle anderen“ → tiêu cực → <b>unangebracht</b>.' }
+    },
+    {
+      n: 69, answer: 'B',
+      ctx: 'Ein kurzer Hinweis ___ einen weiteren Termin oder der Wunsch, noch andere Gäste zu begrüßen, ist völlig legitim.',
+      need: 'một <b>giới từ</b> đi với danh từ „Hinweis“ (der Hinweis auf + Akk), đứng trước danh từ „einen weiteren Termin“',
+      diag: { q: 'Danh từ „Hinweis“ (lời nhắc, ám chỉ – từ động từ „hinweisen“) đi với giới từ nào?',
+        o: ['auf + Akkusativ','von + Dativ','über + Akkusativ'],
+        a: 0,
+        e: '<i>auf etwas hinweisen</i> → <b>der Hinweis auf</b> + Akk. Sau chỗ trống đã có danh từ „einen weiteren Termin“ → chỉ cần <b>giới từ</b>.' },
+      why: '<b>AUF</b> – <i>der Hinweis auf einen weiteren Termin</i> = nhắc đến một cuộc hẹn khác.',
+      traps: {
+        C: '<b>DARAUF</b> – bẫy hay nhất bài: „darauf“ có chứa „auf“! Nhưng „darauf“ <b>thay thế</b> cho một danh từ/mệnh đề. Ở đây danh từ „einen weiteren Termin“ <b>đã có sẵn</b> → chỉ cần giới từ „auf“.',
+        D: '<b>DAVON</b>: trạng từ ghép, không đứng trước danh từ; và „Hinweis“ không đi với „von“.'
+      },
+      rule: 'Có danh từ theo sau → <b>giới từ</b> (auf den Termin). Không có danh từ, thay cho một ý → <b>da(r) + giới từ</b> (darauf).',
+      transfer: { s: 'Vielen Dank für Ihren Hinweis ___ den Fehler in der Rechnung.',
+        o: ['auf','darauf','über'], a: 0,
+        e: 'Có danh từ „den Fehler“ phía sau → giới từ <b>auf</b> (Hinweis auf).' }
+    },
+    {
+      n: 70, answer: 'C',
+      ctx: 'Wer sich zum Abschied bedankt, hinterlässt einen positiven Eindruck – und genau ___ kommt es schließlich an.',
+      need: 'một <b>trạng từ ghép với „auf“</b> (ankommen auf), thay cho ý vừa nói, KHÔNG có danh từ theo sau',
+      diag: { q: '„es kommt … an“ = điều quan trọng là … Động từ „ankommen“ theo nghĩa này đi với giới từ nào?',
+        o: ['auf → darauf','von → davon','zu → dazu'],
+        a: 0,
+        e: '<b>es kommt auf etwas an</b>. Không có danh từ theo sau (thay cho „để lại ấn tượng tốt“) → <b>darauf</b>.' },
+      why: '<b>DARAUF</b> – <i>Genau darauf kommt es an.</i> = Đó chính là điều quan trọng.',
+      traps: {
+        D: '<b>DAVON</b> – bẫy chéo với câu 59 (bài B2+ Teil 1): <b>abhängen von</b> ↔ <b>ankommen auf</b>. Cả hai đều nghĩa „tùy thuộc/quan trọng“ nhưng khác giới từ. Ở đây có „kommt … <b>an</b>“ → auf.',
+        B: '<b>AUF</b> – giới từ phải có danh từ theo sau: „genau auf kommt es an“ ✗. Không có danh từ → <b>darauf</b>. (Đối chiếu ngược với câu 69!)',
+        M: '<b>WAS</b>: „genau was kommt es an“ ✗ – sai cấu trúc.'
+      },
+      rule: 'So sánh 69 và 70: <i>Hinweis <b>auf</b> einen Termin</i> (có danh từ) ↔ <i>genau <b>darauf</b> kommt es an</i> (không có danh từ).',
+      transfer: { s: 'Bei einem Vorstellungsgespräch kommt es vor allem ___ an, authentisch zu wirken.',
+        o: ['darauf','davon','auf'], a: 0,
+        e: '„kommt … an“ + mệnh đề „authentisch zu wirken“ (không phải danh từ) → <b>darauf</b>.' }
+    }
+  ]
+}
+];
+</script>
+<script>
+/* ================= Sprachbausteine Trainer ================= */
+const LS = 'sb_trainer_v1';
+let S = (() => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } })();
+const save = () => localStorage.setItem(LS, JSON.stringify(S));
+const exS = id => (S[id] = S[id] || { answers: {}, submitted: false, flagged: [], orig: {}, review: {}, paper: false });
+const EX = id => EXERCISES.find(e => e.id === id);
+const Q = (ex, n) => ex.questions.find(q => q.n === n);
+const $app = document.getElementById('app');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let R = null; // trạng thái phiên sửa sai
+
+function optText(ex, q, k) {
+  if (!k) return '';
+  if (ex.type === 'mc') { const o = q.options.find(o => o.k === k); return o ? o.t : ''; }
+  const b = ex.bank.find(b => b.k === k); return b ? b.t : '';
+}
+function choices(ex, q) { return ex.type === 'mc' ? q.options : ex.bank; }
+function isRight(ex, q, k) { return k === q.answer; }
+function scoreOf(ex) { const st = exS(ex.id); return ex.questions.filter(q => st.answers[q.n] === q.answer).length; }
+function go(fn) { window.scrollTo(0, 0); fn(); }
+
+/* ---------------- HOME ---------------- */
+function home() {
+  R = null;
+  $app.innerHTML = `
+  <div class="hero">
+    <h1>🧠 Sprachbausteine Trainer</h1>
+    <p>Làm bài → đánh dấu câu sai → sửa sai theo kiểu <b>thám tử</b>: tìm manh mối, tự giải thích, hiểu vì sao mình bị lừa, rồi chứng minh bằng một câu <b>hoàn toàn mới</b>. Không có chuyện làm lại đến khi thuộc đáp án.</p>
+    <div class="steps4">
+      <div><b>① Soi manh mối</b>Trả lời câu hỏi gợi ý về ngữ pháp/ngữ cảnh – chưa thấy đáp án.</div>
+      <div><b>② Chọn lại & giải thích</b>Phương án bị xáo trộn, phải viết lý do bằng lời của mình.</div>
+      <div><b>③ Giải mã cái bẫy</b>Vì sao lần đầu bị lừa, vì sao từng phương án sai.</div>
+      <div><b>④ Thử thách mới</b>Câu mới cùng quy tắc. Đúng ngay lần đầu mới tính là <i>hiểu thật</i>.</div>
+    </div>
+  </div>
+  <div class="grid">${EXERCISES.map(card).join('')}</div>
+  <p class="muted small" style="margin-top:20px">Tiến độ được lưu tự động trên trình duyệt này. Bài B2+ chứa phiên bản “khó hơn” của chính những cái bẫy trong đề gốc.</p>`;
+}
+function card(ex) {
+  const st = exS(ex.id), rv = Object.values(st.review);
+  const mastered = rv.filter(r => r.mastered).length;
+  let stats = 'Chưa làm';
+  if (st.submitted) stats = (st.paper ? '📄 Bài giấy · ' : `Điểm: <b>${scoreOf(ex)}/${ex.questions.length}</b> · `) + `Cần ôn: ${st.flagged.length} câu` + (rv.length ? ` · Đã hiểu thật: ${mastered}/${rv.length}` : '');
+  else if (Object.keys(st.answers).length) stats = `Đang làm: ${Object.keys(st.answers).length}/${ex.questions.length} câu`;
+  return `<div class="card excard">
+    <span class="tag ${ex.level === 'B2+' ? 'b2' : ''}">${ex.tag} · ${ex.level}</span><span class="tag">${ex.type === 'mc' ? 'Trắc nghiệm a/b/c' : 'Ngân hàng từ A–O'}</span>
+    <h3>${ex.title}</h3>
+    <div class="stats">${stats}</div>
+    <div class="row">
+      ${st.submitted ? `<button class="btn" onclick="go(()=>result('${ex.id}'))">Kết quả & sửa sai</button>` : `<button class="btn" onclick="go(()=>test('${ex.id}'))">${Object.keys(st.answers).length ? 'Tiếp tục làm' : 'Làm bài'}</button>`}
+      <button class="btn ghost sm" onclick="go(()=>paper('${ex.id}'))" title="Học viên làm trên giấy, giáo viên đánh dấu câu sai tại đây">📄 GV đánh dấu bài giấy</button>
+      ${st.submitted || Object.keys(st.answers).length ? `<button class="btn danger sm" onclick="resetEx('${ex.id}')">Làm lại từ đầu</button>` : ''}
+    </div>
+  </div>`;
+}
+function resetEx(id) { if (confirm('Xoá toàn bộ bài làm và kết quả sửa sai của bài này?')) { delete S[id]; save(); home(); } }
+
+/* ---------------- TEST ---------------- */
+function gapSelect(ex, q, val) {
+  const opts = choices(ex, q).map(o => `<option value="${o.k}" ${val === o.k ? 'selected' : ''}>${o.k}) ${esc(o.t)}</option>`).join('');
+  return `<select class="gap ${val ? 'filled' : ''}" id="sel-${q.n}" onchange="setAns('${ex.id}',${q.n},this.value)"><option value="">(${q.n}) …</option>${opts}</select>`;
+}
+function secondPart(ex, q, val) { const t = optText(ex, q, val); return t.includes('…') ? t.split('…')[1].trim() : `(${q.n})`; }
+function renderText(ex) {
+  const st = exS(ex.id);
+  return ex.text.split(/\n\s*\n/).map(par => '<p>' + par.replace(/\n/g, '<br>').replace(/\{(\d+)(b?)\}/g, (m, n, b) => {
+    const q = Q(ex, +n), v = st.answers[q.n];
+    return b ? `<span class="gap2" id="g2-${q.n}">${secondPart(ex, q, v)}</span>` : gapSelect(ex, q, v);
+  }) + '</p>').join('');
+}
+function test(id) {
+  const ex = EX(id), st = exS(id);
+  $app.innerHTML = `
+  <div class="topbar"><button class="back" onclick="go(home)">← Trang chủ</button><span class="spacer"></span><span class="tag ${ex.level === 'B2+' ? 'b2' : ''}">${ex.tag} · ${ex.level}</span></div>
+  <div class="card"><h2>${ex.title}</h2><p class="muted">${ex.instr}</p></div>
+  ${ex.type === 'bank' ? `<div class="card"><h3>Ngân hàng từ</h3><div class="bankbox" id="bank"></div></div>` : ''}
+  <div class="card text">${renderText(ex)}</div>
+  ${ex.type === 'mc' ? `<div class="card"><h3>Các phương án</h3><div class="mcgrid">${ex.questions.map(q => `<div class="mcq"><b>${q.n}</b>${q.options.map(o => `<label><input type="radio" name="r${q.n}" value="${o.k}" ${st.answers[q.n] === o.k ? 'checked' : ''} onchange="setAns('${id}',${q.n},'${o.k}')"> ${o.k}) ${esc(o.t)}</label>`).join('')}</div>`).join('')}</div></div>` : ''}
+  <div class="sticky"><span id="cnt"></span><span class="spacer"></span><button class="btn" onclick="submitTest('${id}')">Nộp bài</button></div>`;
+  refreshTest(ex);
+}
+function setAns(id, n, v) {
+  const ex = EX(id), st = exS(id), q = Q(ex, n);
+  if (v) st.answers[n] = v; else delete st.answers[n];
+  save();
+  const sel = document.getElementById('sel-' + n); if (sel) { sel.value = v; sel.classList.toggle('filled', !!v); }
+  const g2 = document.getElementById('g2-' + n); if (g2) g2.textContent = secondPart(ex, q, v);
+  document.querySelectorAll(`input[name=r${n}]`).forEach(r => r.checked = r.value === v);
+  refreshTest(ex);
+}
+function refreshTest(ex) {
+  const st = exS(ex.id);
+  const c = document.getElementById('cnt'); if (c) c.innerHTML = `Đã làm <b>${Object.keys(st.answers).length}/${ex.questions.length}</b> câu`;
+  const bank = document.getElementById('bank');
+  if (bank) { const used = Object.values(st.answers); bank.innerHTML = ex.bank.map(b => `<span class="chip ${used.includes(b.k) ? 'used' : ''}">${b.k}) ${b.t}</span>`).join(''); }
+}
+function submitTest(id) {
+  const ex = EX(id), st = exS(id);
+  const missing = ex.questions.length - Object.keys(st.answers).length;
+  if (missing && !confirm(`Còn ${missing} câu chưa làm. Vẫn nộp bài?`)) return;
+  st.submitted = true; st.paper = false;
+  st.orig = { ...st.answers };
+  st.flagged = ex.questions.filter(q => st.answers[q.n] !== q.answer).map(q => q.n);
+  st.review = {};
+  save(); go(() => result(id));
+}
+
+/* ---------------- RESULT ---------------- */
+function result(id) {
+  R = null;
+  const ex = EX(id), st = exS(id);
+  const score = scoreOf(ex);
+  $app.innerHTML = `
+  <div class="topbar"><button class="back" onclick="go(home)">← Trang chủ</button></div>
+  <div class="card">
+    <div class="row"><div><h2>${ex.title}</h2><p class="muted">${st.paper ? 'Bài làm trên giấy – giáo viên đã đánh dấu câu sai.' : 'Đáp án đúng <b>chưa được hiện</b> – học viên sẽ tự tìm ra trong phần sửa sai.'}</p></div><span class="spacer"></span>
+    ${st.paper ? '' : `<div class="score">${score}/${ex.questions.length}</div>`}</div>
+  </div>
+  <div class="card">
+    <h3>Câu cần sửa 🚩</h3>
+    <div class="qchips">${ex.questions.map(q => {
+      const ok = st.paper ? !st.flagged.includes(q.n) : st.answers[q.n] === q.answer;
+      return `<button class="qchip ${ok ? 'ok' : 'bad'} ${st.flagged.includes(q.n) ? 'flag' : ''}" onclick="toggleFlag('${id}',${q.n})">${q.n}</button>`;
+    }).join('')}</div>
+    <div class="legend">🟩 đúng · 🟥 sai · 🚩 = sẽ đưa vào phần sửa sai. <b>Giáo viên</b> có thể bấm vào số câu để thêm/bỏ đánh dấu (ví dụ: học viên đoán mò mà đúng → nên đánh dấu để ôn).</div>
+  </div>
+  <div class="row">
+    <button class="btn" ${st.flagged.length ? '' : 'disabled'} onclick="startReview('${id}', exS('${id}').flagged)">Bắt đầu sửa sai (${st.flagged.length} câu) →</button>
+    ${Object.keys(st.review).length ? `<button class="btn soft" onclick="go(()=>summary('${id}'))">Xem tổng kết sửa sai</button>` : ''}
+    <button class="btn ghost" onclick="if(confirm('Làm lại toàn bộ bài này?')){delete S['${id}'];save();go(()=>test('${id}'))}">Làm lại toàn bộ</button>
+  </div>
+  ${!st.flagged.length ? `<div class="fb ok">🎉 Không có câu nào cần sửa! ${ex.level !== 'B2+' ? 'Hãy thử bài nâng cấp B2+.' : ''}</div>` : ''}`;
+}
+function toggleFlag(id, n) {
+  const st = exS(id), i = st.flagged.indexOf(n);
+  i >= 0 ? st.flagged.splice(i, 1) : st.flagged.push(n);
+  st.flagged.sort((a, b) => a - b); save(); result(id);
+}
+
+/* ------------- PAPER MODE (GV đánh dấu bài giấy) ------------- */
+function paper(id) {
+  const ex = EX(id), st = exS(id);
+  if (!st.paper) { st._pf = []; st._po = {}; } else { st._pf = st.flagged.slice(); st._po = { ...st.orig }; }
+  renderPaper(ex);
+}
+function renderPaper(ex) {
+  const st = exS(ex.id);
+  $app.innerHTML = `
+  <div class="topbar"><button class="back" onclick="go(home)">← Trang chủ</button></div>
+  <div class="card"><h2>📄 Giáo viên đánh dấu bài làm trên giấy</h2>
+  <p class="muted">${ex.title}. Bấm vào số các câu học viên làm <b>sai</b>. Có thể (không bắt buộc) chọn phương án học viên đã chọn – phần sửa sai sẽ giải thích đúng cái bẫy học viên mắc phải.</p>
+  <div class="qchips">${ex.questions.map(q => `<button class="qchip ${st._pf.includes(q.n) ? 'bad flag' : ''}" onclick="pToggle('${ex.id}',${q.n})">${q.n}</button>`).join('')}</div>
+  <div style="margin-top:16px">${st._pf.sort((a, b) => a - b).map(n => { const q = Q(ex, n); return `<div class="paperrow"><b style="width:40px">${n}</b> HV đã chọn:
+    <select onchange="exS('${ex.id}')._po[${n}]=this.value"><option value="">(không rõ / bỏ trống)</option>${choices(ex, q).filter(o => o.k !== q.answer).map(o => `<option value="${o.k}" ${st._po[n] === o.k ? 'selected' : ''}>${o.k}) ${esc(o.t)}</option>`).join('')}</select></div>`; }).join('')}</div>
+  </div>
+  <button class="btn" ${st._pf.length ? '' : 'disabled'} onclick="paperDone('${ex.id}')">Lưu & bắt đầu sửa sai (${st._pf.length} câu) →</button>`;
+}
+function pToggle(id, n) { const st = exS(id), i = st._pf.indexOf(n); i >= 0 ? st._pf.splice(i, 1) : st._pf.push(n); renderPaper(EX(id)); }
+function paperDone(id) {
+  const ex = EX(id), st = exS(id);
+  st.paper = true; st.submitted = true; st.flagged = st._pf.slice().sort((a, b) => a - b);
+  st.orig = {}; st.answers = {};
+  ex.questions.forEach(q => { const v = st.flagged.includes(q.n) ? (st._po[q.n] || '') : q.answer; if (v) st.orig[q.n] = v; st.answers[q.n] = v; });
+  delete st._pf; delete st._po; st.review = {}; save();
+  startReview(id, st.flagged);
+}
+
+/* ---------------- REVIEW ---------------- */
+const STEP_NAMES = ['① Soi manh mối', '② Chọn lại & giải thích', '③ Giải mã cái bẫy', '④ Thử thách mới'];
+function startReview(id, list) {
+  if (!list.length) return;
+  R = { id, queue: list.slice(), i: 0, round: (R && R.id === id ? (R.round || 1) : 1) };
+  newItem(); go(renderReview);
+}
+function newItem() {
+  const ex = EX(R.id), q = Q(ex, R.queue[R.i]);
+  Object.assign(R, {
+    step: 1, diagOrder: shuffle(q.diag.o.map((_, i) => i)), diagPick: null,
+    order: shuffle(choices(ex, q).map(o => o.k)), pick: null, attempts: 0, wrongPicks: [], solved: false, lastWrong: null,
+    reason: '', trOrder: shuffle(q.transfer.o.map((_, i) => i)), trPick: null
+  });
+}
+function ctxHTML(ex, q, fill) {
+  let parts = [null];
+  if (fill) { const t = optText(ex, q, fill); parts = t.includes('…') ? t.split('…').map(s => s.trim()) : [t]; }
+  let i = 0;
+  return q.ctx.replace(/___/g, () => { const p = fill ? (parts[i++] || parts[0]) : '?'; return `<span class="blank ${fill ? 'ok' : ''}">${esc(p)}</span>`; });
+}
+function trapText(ex, q, k) {
+  if (q.traps && q.traps[k]) return q.traps[k];
+  const b = ex.bank && ex.bank.find(b => b.k === k);
+  return b ? `<b>${b.t}</b> – ${b.p}. Không khớp: chỗ trống cần ${q.need}.` : '';
+}
+function renderReview() {
+  const ex = EX(R.id), st = exS(R.id), q = Q(ex, R.queue[R.i]);
+  const orig = st.orig[q.n];
+  const total = R.queue.length, pct = ((R.i + (R.step - 1) / 4) / total) * 100;
+  let body = '';
+
+  if (R.step === 1) {
+    body = `<h3>🔍 Đừng vội chọn đáp án. Hãy soi manh mối trước:</h3>
+      <p style="font-size:16px">${q.diag.q}</p>
+      ${R.diagOrder.map(i => {
+        let cls = ''; if (R.diagPick !== null) { if (i === q.diag.a) cls = 'right'; else if (i === R.diagPick) cls = 'wrong'; }
+        return `<button class="opt ${cls}" ${R.diagPick !== null ? 'disabled' : ''} onclick="R.diagPick=${i};renderReview()">${q.diag.o[i]}</button>`;
+      }).join('')}
+      ${R.diagPick !== null ? `<div class="fb ${R.diagPick === q.diag.a ? 'ok' : 'bad'}">${R.diagPick === q.diag.a ? '✅ Chính xác! Bạn đã thấy manh mối.' : '❌ Chưa đúng – đây chính là chỗ bạn cần để ý.'}<br>${q.diag.e}</div>
+      <button class="btn" onclick="R.step=2;renderReview()">Dùng manh mối này để chọn lại →</button>` : ''}`;
+  }
+
+  if (R.step === 2) {
+    const canCheck = R.pick && R.reason.trim().length >= 8;
+    body = `<h3>✍️ Chọn lại – và giải thích vì sao</h3>
+      <p class="muted small">Các phương án đã được xáo trộn. ${ex.type === 'bank' ? 'Chọn một từ trong ngân hàng.' : ''}</p>
+      ${ex.type === 'mc'
+        ? R.order.map(k => `<button class="opt ${R.pick === k ? 'pick' : ''} ${R.solved && k === q.answer ? 'right' : ''} ${R.wrongPicks.includes(k) ? 'wrong' : ''}" ${R.solved || R.wrongPicks.includes(k) ? 'disabled' : ''} onclick="R.pick='${k}';R.lastWrong=null;renderReview()">${esc(optText(ex, q, k))}</button>`).join('')
+        : `<div class="bankbox">${ex.bank.map(b => `<button class="chip ${R.pick === b.k ? 'pick' : ''} ${R.solved && b.k === q.answer ? 'right' : ''} ${R.wrongPicks.includes(b.k) ? 'wrong' : ''}" ${R.solved || R.wrongPicks.includes(b.k) ? 'disabled' : ''} onclick="R.pick='${b.k}';R.lastWrong=null;renderReview()">${b.t}</button>`).join('')}</div>`}
+      <p style="margin:16px 0 6px"><b>Vì sao bạn chọn đáp án này?</b> <span class="muted small">(viết bằng tiếng Việt, ngắn gọn – ví dụ: “vì động từ ở cuối là … nên cần …”)</span></p>
+      <textarea id="why" ${R.solved ? 'disabled' : ''} oninput="R.reason=this.value;document.getElementById('chk').disabled=!(R.pick&&R.reason.trim().length>=8)" placeholder="Lý do của tôi là…">${esc(R.reason)}</textarea>
+      ${R.lastWrong ? `<div class="fb bad">🪤 <b>Lại bị lừa rồi!</b><br>${trapText(ex, q, R.lastWrong)}<br><span class="small muted">Thử lại với manh mối: ${q.diag.e}</span></div>` : ''}
+      ${R.solved ? `<div class="fb ok">✅ ${R.attempts === 1 ? 'Đúng ngay lần đầu!' : `Đúng sau ${R.attempts} lần thử.`} Giờ cùng xem vì sao lần đầu bạn bị lừa.</div>
+        <button class="btn" onclick="R.step=3;renderReview()">Giải mã cái bẫy →</button>`
+      : `<div class="row" style="margin-top:12px"><button class="btn" id="chk" ${canCheck ? '' : 'disabled'} onclick="checkPick()">Kiểm tra</button>
+         ${R.attempts >= 2 ? `<button class="btn ghost" onclick="R.step=3;renderReview()">Tôi bí rồi – xem giải mã</button>` : ''}
+         <span class="muted small">${R.pick ? '' : 'Chọn một phương án'}${R.pick && R.reason.trim().length < 8 ? 'Hãy viết lý do (ít nhất vài từ)' : ''}</span></div>`}`;
+  }
+
+  if (R.step === 3) {
+    const others = choices(ex, q).filter(o => o.k !== q.answer && (ex.type === 'mc' || (q.traps && q.traps[o.k]) || o.k === orig || R.wrongPicks.includes(o.k)));
+    body = `<h3>🪤 Giải mã cái bẫy</h3>
+      ${orig && orig !== q.answer ? `<div class="fb warn"><b>Lần đầu bạn chọn „${esc(optText(ex, q, orig))}“ – đây là lý do bạn bị lừa:</b><br>${trapText(ex, q, orig)}</div>` : (!orig ? `<div class="fb warn">Lần đầu bạn bỏ trống câu này (hoặc giáo viên không ghi lại lựa chọn).</div>` : '')}
+      <div class="traplist">
+        <div class="t good">✅ ${q.why}</div>
+        ${others.map(o => `<div class="t ${o.k === orig ? 'mine' : ''}">❌ ${trapText(ex, q, o.k)}</div>`).join('')}
+      </div>
+      ${R.reason ? `<div class="fb info"><b>Lý do bạn đã viết:</b> “${esc(R.reason)}”<br><span class="small">Đọc lại: lý do của bạn có trùng với manh mối thật không?</span></div>` : ''}
+      <div class="rule">📌 <b>Quy tắc rút ra:</b> ${q.rule}</div>
+      <p style="margin-top:16px"><button class="btn" onclick="R.step=4;renderReview()">Chứng minh bạn đã hiểu – thử câu mới →</button></p>`;
+  }
+
+  if (R.step === 4) {
+    const tr = q.transfer, done = R.trPick !== null, ok = R.trPick === tr.a;
+    const last = R.i === R.queue.length - 1;
+    body = `<h3>🎯 Thử thách mới – cùng quy tắc, câu khác</h3>
+      <p class="muted small">Câu này chưa từng xuất hiện. Học thuộc đáp án cũ sẽ không giúp được – chỉ có hiểu quy tắc mới làm đúng.</p>
+      <div class="ctx">${tr.s.replace(/___/g, '<span class="blank">?</span>')}</div>
+      ${R.trOrder.map(i => {
+        let cls = ''; if (done) { if (i === tr.a) cls = 'right'; else if (i === R.trPick) cls = 'wrong'; }
+        return `<button class="opt ${cls}" ${done ? 'disabled' : ''} onclick="pickTransfer(${i})">${esc(tr.o[i])}</button>`;
+      }).join('')}
+      ${done ? `<div class="fb ${ok ? 'ok' : 'bad'}">${ok ? '🏆 <b>Hiểu thật rồi!</b> ' : '⚠️ <b>Vẫn còn bị lừa</b> – câu này sẽ được đưa vào vòng ôn tiếp theo. '}<br>${tr.e}</div>
+        <button class="btn" onclick="nextItem()">${last ? 'Xem tổng kết →' : 'Câu tiếp theo →'}</button>` : ''}`;
+  }
+
+  $app.innerHTML = `
+  <div class="topbar"><button class="back" onclick="if(confirm('Thoát phần sửa sai? Các câu đã hoàn thành vẫn được lưu.'))go(()=>result('${R.id}'))">← Thoát</button>
+    <span class="spacer"></span><span class="muted small">${ex.title}${R.round > 1 ? ` · Vòng ôn ${R.round}` : ''}</span></div>
+  <div class="row"><b>Câu ${q.n}</b><span class="muted small">(${R.i + 1}/${total})</span></div>
+  <div class="progress"><div style="width:${pct}%"></div></div>
+  <div class="stepper">${STEP_NAMES.map((s, i) => `<span class="${i + 1 === R.step ? 'on' : i + 1 < R.step ? 'done' : ''}">${s}</span>`).join('')}</div>
+  ${R.step < 4 ? `<div class="card"><div class="ctx">${ctxHTML(ex, q, R.step === 3 || R.solved ? q.answer : null)}</div>
+    <div class="prev">${orig && orig !== q.answer ? `Lần đầu bạn chọn: <span class="tag bad">${esc(optText(ex, q, orig))} ✗</span>` : (!orig ? '<span class="tag warn">Lần đầu: bỏ trống</span>' : '')}
+    ${ex.type === 'bank' && R.step < 3 ? `<span class="muted small"> · Ngân hàng: ${ex.bank.map(b => b.t).join(' · ')}</span>` : ''}</div></div>` : ''}
+  <div class="card">${body}</div>`;
+}
+function checkPick() {
+  const ex = EX(R.id), q = Q(ex, R.queue[R.i]);
+  R.attempts++;
+  if (R.pick === q.answer) { R.solved = true; R.lastWrong = null; }
+  else { R.wrongPicks.push(R.pick); R.lastWrong = R.pick; R.pick = null; }
+  renderReview();
+}
+function pickTransfer(i) {
+  const ex = EX(R.id), st = exS(R.id), q = Q(ex, R.queue[R.i]);
+  R.trPick = i;
+  const prev = st.review[q.n] || { history: [] };
+  st.review[q.n] = {
+    mastered: i === q.transfer.a, diagOk: R.diagPick === q.diag.a, attempts: R.attempts, firstTry: R.solved && R.attempts === 1,
+    wrongPicks: R.wrongPicks.slice(), reason: R.reason,
+    history: prev.history.concat([{ round: R.round, mastered: i === q.transfer.a, reason: R.reason }])
+  };
+  save(); renderReview();
+}
+function nextItem() {
+  if (R.i < R.queue.length - 1) { R.i++; newItem(); go(renderReview); }
+  else go(() => summary(R.id));
+}
+
+/* ---------------- SUMMARY ---------------- */
+function summary(id) {
+  const ex = EX(id), st = exS(id);
+  const items = Object.keys(st.review).map(Number).sort((a, b) => a - b);
+  const weak = items.filter(n => !st.review[n].mastered);
+  const nextEx = { t1: 'b1', t2: 'b2' }[id];
+  $app.innerHTML = `
+  <div class="topbar noprint"><button class="back" onclick="go(home)">← Trang chủ</button><span class="spacer"></span><button class="btn ghost sm" onclick="window.print()">🖨 In cho giáo viên</button></div>
+  <div class="card"><h2>📊 Tổng kết sửa sai – ${ex.title}</h2>
+    <p><span class="tag ok">Hiểu thật: ${items.length - weak.length}</span><span class="tag bad">Còn bị lừa: ${weak.length}</span></p>
+    <p class="muted small">“Hiểu thật” = làm đúng câu thử thách mới ngay lần đầu. Cột “Lý do” là lời giải thích học viên tự viết – giáo viên đọc để biết học viên hiểu đúng hay chỉ đoán.</p>
+    <table><tr><th>Câu</th><th>Lần đầu chọn</th><th>Manh mối</th><th>Chọn lại</th><th>Thử thách</th><th>Lý do học viên viết</th></tr>
+    ${items.map(n => { const r = st.review[n], q = Q(ex, n); return `<tr>
+      <td><b>${n}</b></td>
+      <td>${st.orig[n] ? esc(optText(ex, q, st.orig[n])) : '—'} → <b>${esc(optText(ex, q, q.answer))}</b></td>
+      <td>${r.diagOk ? '✅' : '❌'}</td>
+      <td>${r.firstTry ? '✅ lần 1' : r.attempts ? `⚠️ ${r.attempts} lần` : '—'}</td>
+      <td>${r.mastered ? '<span class="tag ok">Hiểu thật</span>' : '<span class="tag bad">Còn bị lừa</span>'}</td>
+      <td class="small">${esc(r.reason || '')}</td></tr>`; }).join('')}
+    </table>
+  </div>
+  <div class="row noprint">
+    ${weak.length ? `<button class="btn" onclick="R={id:'${id}',round:(R&&R.round||1)+1};startReview('${id}',[${weak}])">Ôn lại ${weak.length} câu còn bị lừa →</button>` : '<div class="fb ok" style="margin:0">🎉 Tất cả các câu đều đã hiểu thật!</div>'}
+    ${nextEx ? `<button class="btn soft" onclick="go(()=>exS('${nextEx}').submitted?result('${nextEx}'):test('${nextEx}'))">Thử bài nâng cấp B2+ →</button>` : ''}
+    <button class="btn ghost" onclick="go(home)">Trang chủ</button>
+  </div>`;
+}
+
+home();
+</script>
+</body>
+</html>
